@@ -3,10 +3,14 @@
 use crate::AppError;
 use crate::git::{checkout_path, read_head_sha};
 use crate::json::{self, Value};
-use crate::manifest::{EntryStatus, ManifestEntry, ZERO_SHA40, ZERO_SHA64};
+use crate::manifest::{EntryStatus, LicenseTier, Manifest, ManifestEntry, ZERO_SHA40, ZERO_SHA64};
 use crate::sha256::compute_license_digest;
+use std::collections::{BTreeSet, HashMap};
+use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
+use std::thread;
+use std::time::Duration;
 
 const RATE_LIMIT_BUFFER: i64 = 50;
 
@@ -28,25 +32,68 @@ fn gh_cmd() -> Command {
     cmd
 }
 
+fn is_transient_rate_limit(stderr: &str) -> bool {
+    let lower = stderr.to_ascii_lowercase();
+    lower.contains("secondary rate limit")
+        || lower.contains("was submitted too quickly")
+        || lower.contains("http 429")
+        || lower.contains("api rate limit exceeded")
+}
+
 pub fn gh_api_bytes(args: &[&str]) -> Result<Vec<u8>, AppError> {
-    let mut cmd = gh_cmd();
-    cmd.arg("api");
-    cmd.args(args);
-    let out = cmd
-        .output()
-        .map_err(|e| AppError::runtime(format!("Failed to invoke gh api {:?}: {e}", args)))?;
-    if !out.status.success() {
+    gh_api_bytes_with_input(args, None)
+}
+
+pub fn gh_api_bytes_with_input(args: &[&str], input: Option<&str>) -> Result<Vec<u8>, AppError> {
+    for attempt in 0..2 {
+        let mut cmd = gh_cmd();
+        cmd.arg("api").args(args);
+        if input.is_some() {
+            cmd.stdin(Stdio::piped());
+        }
+        cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+        let mut child = cmd
+            .spawn()
+            .map_err(|e| AppError::runtime(format!("Failed to invoke gh api {:?}: {e}", args)))?;
+        if let Some(payload) = input
+            && let Some(mut stdin) = child.stdin.take()
+        {
+            stdin.write_all(payload.as_bytes()).map_err(|e| {
+                AppError::runtime(format!("Failed to write stdin for gh api {:?}: {e}", args))
+            })?;
+        }
+        let out = child
+            .wait_with_output()
+            .map_err(|e| AppError::runtime(format!("Failed waiting for gh api {:?}: {e}", args)))?;
+        if out.status.success() {
+            return Ok(out.stdout);
+        }
+        let stderr = String::from_utf8_lossy(&out.stderr).trim().to_owned();
+        if attempt == 0 && is_transient_rate_limit(&stderr) {
+            eprintln!("WARN: GitHub secondary rate limit hit; retrying in 15s...");
+            thread::sleep(Duration::from_secs(15));
+            continue;
+        }
         return Err(AppError::runtime(format!(
-            "gh api {:?} failed: {}",
-            args,
-            String::from_utf8_lossy(&out.stderr).trim()
+            "gh api {:?} failed: {stderr}",
+            args
         )));
     }
-    Ok(out.stdout)
+    Err(AppError::runtime(format!(
+        "gh api {:?} failed after retry",
+        args
+    )))
 }
 
 pub fn gh_api_json(args: &[&str]) -> Result<Value, AppError> {
     let bytes = gh_api_bytes(args)?;
+    let text = String::from_utf8(bytes)
+        .map_err(|e| AppError::runtime(format!("Non-UTF-8 response from gh api: {e}")))?;
+    json::parse(&text)
+}
+
+pub fn gh_api_json_with_input(args: &[&str], input: &str) -> Result<Value, AppError> {
+    let bytes = gh_api_bytes_with_input(args, Some(input))?;
     let text = String::from_utf8(bytes)
         .map_err(|e| AppError::runtime(format!("Non-UTF-8 response from gh api: {e}")))?;
     json::parse(&text)
@@ -178,14 +225,22 @@ pub fn compute_upstream_license_digest(
     }
     targets.sort_by(|a, b| a.0.cmp(&b.0));
 
+    let mut blob_cache: HashMap<String, Vec<u8>> = HashMap::new();
     let mut files: Vec<(String, Vec<u8>)> = Vec::with_capacity(targets.len());
     for (path, blob_sha) in targets {
-        let blob_endpoint = format!("/repos/{owner}/{repo}/git/blobs/{blob_sha}");
-        let raw = gh_api_bytes(&[
-            "-H",
-            "Accept: application/vnd.github.raw+json",
-            &blob_endpoint,
-        ])?;
+        let raw = if let Some(cached) = blob_cache.get(&blob_sha) {
+            cached.clone()
+        } else {
+            let blob_endpoint = format!("/repos/{owner}/{repo}/git/blobs/{blob_sha}");
+            let fetched = gh_api_bytes(&[
+                "--allow-escape-sequences",
+                "-H",
+                "Accept: application/vnd.github.raw+json",
+                &blob_endpoint,
+            ])?;
+            blob_cache.insert(blob_sha, fetched.clone());
+            fetched
+        };
         files.push((path, raw));
     }
     let count = files.len();
@@ -469,4 +524,371 @@ pub fn submit_swh_save(upstream_url: &str) -> Result<String, AppError> {
         .unwrap_or("unknown")
         .to_owned();
     Ok(status)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IntakeCandidate {
+    pub slug: String,
+    pub owner_repo: String,
+    pub license_tier: LicenseTier,
+    pub license_notes: String,
+}
+
+fn valid_slug_chars(slug: &str) -> bool {
+    !slug.is_empty()
+        && slug
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+
+fn valid_owner_repo(raw: &str) -> bool {
+    let Some((owner, repo)) = raw.split_once('/') else {
+        return false;
+    };
+    !owner.is_empty()
+        && !repo.is_empty()
+        && !repo.contains('/')
+        && !raw.bytes().any(|b| b <= b' ' || b == 0x7f)
+}
+
+pub fn parse_intake_tsv(text: &str) -> Result<Vec<IntakeCandidate>, AppError> {
+    let mut seen = BTreeSet::new();
+    let mut out = Vec::new();
+    for (idx, raw_line) in text.lines().enumerate() {
+        let line_no = idx + 1;
+        let line = raw_line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let parts: Vec<&str> = raw_line.split('\t').collect();
+        if parts.len() != 4 {
+            return Err(AppError::policy(format!(
+                "Intake TSV line {line_no}: expected 4 tab-separated columns (slug, owner/repo, tier, notes), got {}.",
+                parts.len()
+            )));
+        }
+        let slug = parts[0].trim();
+        if !valid_slug_chars(slug) {
+            return Err(AppError::policy(format!(
+                "Intake TSV line {line_no}: invalid slug '{slug}'."
+            )));
+        }
+        if !seen.insert(slug.to_owned()) {
+            return Err(AppError::policy(format!(
+                "Intake TSV line {line_no}: duplicate slug '{slug}'."
+            )));
+        }
+        let owner_repo = parts[1].trim();
+        if !valid_owner_repo(owner_repo) {
+            return Err(AppError::policy(format!(
+                "Intake TSV line {line_no}: invalid owner/repo '{owner_repo}'."
+            )));
+        }
+        let license_tier = LicenseTier::parse(parts[2].trim())?;
+        let license_notes = parts[3].trim().to_owned();
+        out.push(IntakeCandidate {
+            slug: slug.to_owned(),
+            owner_repo: owner_repo.to_owned(),
+            license_tier,
+            license_notes,
+        });
+    }
+    Ok(out)
+}
+
+pub enum IntakeOutcome {
+    Added {
+        slug: String,
+        upstream: String,
+        pinned_sha: String,
+        license_files: usize,
+    },
+    AlreadyPresent {
+        slug: String,
+    },
+    Skipped {
+        slug: String,
+        reason: String,
+    },
+}
+
+fn gh_repo_fork(full_name: &str, slug: &str) -> Result<(), AppError> {
+    let out = gh_cmd()
+        .args([
+            "repo",
+            "fork",
+            full_name,
+            "--org",
+            "SharbhLabs",
+            "--fork-name",
+            slug,
+            "--default-branch-only",
+            "--clone=false",
+        ])
+        .output()
+        .map_err(|e| AppError::runtime(format!("Failed to invoke gh repo fork: {e}")))?;
+    if !out.status.success() {
+        return Err(AppError::runtime(format!(
+            "gh repo fork {full_name} --fork-name {slug} failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        )));
+    }
+    Ok(())
+}
+
+fn harden_fork(slug: &str) -> Result<(), AppError> {
+    let repo_ep = format!("/repos/SharbhLabs/{slug}");
+    gh_api_json(&[
+        "-X",
+        "PATCH",
+        &repo_ep,
+        "-F",
+        "has_issues=false",
+        "-F",
+        "has_wiki=false",
+        "-F",
+        "has_projects=false",
+        "-F",
+        "has_discussions=false",
+        "-F",
+        "allow_merge_commit=false",
+        "-F",
+        "allow_rebase_merge=false",
+        "-F",
+        "allow_auto_merge=false",
+        "-F",
+        "allow_squash_merge=true",
+    ])?;
+
+    let topics_ep = format!("/repos/SharbhLabs/{slug}/topics");
+    let _ = gh_api_json(&[
+        "-X",
+        "PUT",
+        &topics_ep,
+        "-f",
+        "names[]=read-only-upstream-snapshot",
+        "-f",
+        "names[]=zero-patches",
+        "-f",
+        "names[]=not-used-by-tantrh",
+    ])?;
+
+    let vuln_ep = format!("/repos/SharbhLabs/{slug}/vulnerability-alerts");
+    let _ = gh_api_bytes(&["-X", "DELETE", &vuln_ep]);
+
+    let rulesets_ep = format!("/repos/SharbhLabs/{slug}/rulesets");
+    let existing = gh_api_json(&[&rulesets_ep])?;
+    let mut has_ro = false;
+    let mut has_pr = false;
+    if let Some(items) = existing.as_array() {
+        for item in items {
+            match item.get("name").and_then(Value::as_str) {
+                Some("zero-commit-read-only-snapshot") => has_ro = true,
+                Some("pr-only-admin-sync") => has_pr = true,
+                _ => {}
+            }
+        }
+    }
+    if !has_ro {
+        let ro_payload = r#"{"name":"zero-commit-read-only-snapshot","target":"branch","enforcement":"active","conditions":{"ref_name":{"include":["refs/heads/*"],"exclude":[]}},"rules":[{"type":"deletion"},{"type":"non_fast_forward"}],"bypass_actors":[]}"#;
+        let _ = gh_api_json_with_input(&["-X", "POST", &rulesets_ep, "--input", "-"], ro_payload)?;
+    }
+    if !has_pr {
+        let pr_payload = r#"{"name":"pr-only-admin-sync","target":"branch","enforcement":"active","conditions":{"ref_name":{"include":["refs/heads/*"],"exclude":[]}},"rules":[{"type":"pull_request","parameters":{"required_approving_review_count":1,"dismiss_stale_reviews_on_push":false,"require_code_owner_review":false,"require_last_push_approval":false,"required_review_thread_resolution":false}}],"bypass_actors":[{"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"always"}]}"#;
+        let _ = gh_api_json_with_input(&["-X", "POST", &rulesets_ep, "--input", "-"], pr_payload)?;
+    }
+    Ok(())
+}
+
+pub fn intake_candidate(
+    candidate: &IntakeCandidate,
+    manifest: &mut Manifest,
+    manifest_path: &Path,
+    seen_sources: &mut BTreeSet<String>,
+    min_pushed_date: &str,
+    pacing_ms: u64,
+) -> Result<IntakeOutcome, AppError> {
+    if manifest.find(&candidate.slug).is_some() {
+        return Ok(IntakeOutcome::AlreadyPresent {
+            slug: candidate.slug.clone(),
+        });
+    }
+
+    let (owner, repo) = candidate.owner_repo.split_once('/').ok_or_else(|| {
+        AppError::policy(format!("Invalid owner/repo '{}'.", candidate.owner_repo))
+    })?;
+    let up_ep = format!("/repos/{owner}/{repo}");
+    let up_val = match gh_api_json(&[&up_ep]) {
+        Ok(v) => v,
+        Err(e) => {
+            return Ok(IntakeOutcome::Skipped {
+                slug: candidate.slug.clone(),
+                reason: format!("unreachable_or_404: {}", e.message),
+            });
+        }
+    };
+
+    if up_val.get("private").and_then(Value::as_bool) == Some(true) {
+        return Ok(IntakeOutcome::Skipped {
+            slug: candidate.slug.clone(),
+            reason: "private".to_owned(),
+        });
+    }
+    if up_val.get("archived").and_then(Value::as_bool) == Some(true) {
+        return Ok(IntakeOutcome::Skipped {
+            slug: candidate.slug.clone(),
+            reason: "archived".to_owned(),
+        });
+    }
+    let pushed_at = up_val
+        .get("pushed_at")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let pushed_date = &pushed_at[..pushed_at.len().min(10)];
+    if pushed_date.is_empty() || pushed_date < min_pushed_date {
+        return Ok(IntakeOutcome::Skipped {
+            slug: candidate.slug.clone(),
+            reason: format!("stale: pushed_at={pushed_at}"),
+        });
+    }
+
+    let full_name = up_val
+        .get("full_name")
+        .and_then(Value::as_str)
+        .ok_or_else(|| {
+            AppError::runtime(format!("Missing full_name for {}", candidate.owner_repo))
+        })?
+        .to_owned();
+    let default_branch = up_val
+        .get("default_branch")
+        .and_then(Value::as_str)
+        .ok_or_else(|| {
+            AppError::runtime(format!(
+                "Missing default_branch for {}",
+                candidate.owner_repo
+            ))
+        })?
+        .to_owned();
+    let canonical_url = format!("https://github.com/{full_name}.git");
+    if manifest
+        .entries
+        .iter()
+        .any(|e| e.upstream_url.eq_ignore_ascii_case(&canonical_url))
+    {
+        return Ok(IntakeOutcome::Skipped {
+            slug: candidate.slug.clone(),
+            reason: format!("duplicate_upstream: {full_name}"),
+        });
+    }
+
+    let full_lower = full_name.to_ascii_lowercase();
+    let source_lower = if up_val.get("fork").and_then(Value::as_bool) == Some(true) {
+        up_val
+            .get("source")
+            .and_then(|s| s.get("full_name"))
+            .and_then(Value::as_str)
+            .map(str::to_ascii_lowercase)
+    } else {
+        None
+    };
+    if seen_sources.contains(&full_lower) {
+        return Ok(IntakeOutcome::Skipped {
+            slug: candidate.slug.clone(),
+            reason: format!("fork_network_collision: repo={full_name}"),
+        });
+    }
+    if let Some(ref src) = source_lower
+        && seen_sources.contains(src)
+    {
+        return Ok(IntakeOutcome::Skipped {
+            slug: candidate.slug.clone(),
+            reason: format!("fork_network_collision: source={src}"),
+        });
+    }
+
+    let (canon_owner, canon_repo) = full_name.split_once('/').ok_or_else(|| {
+        AppError::runtime(format!("Canonical full_name '{full_name}' missing '/'"))
+    })?;
+    let tree_ep =
+        format!("/repos/{canon_owner}/{canon_repo}/git/trees/{default_branch}?recursive=1");
+    let tree_val = gh_api_json(&[&tree_ep])?;
+    if tree_val.get("truncated").and_then(Value::as_bool) == Some(true) {
+        return Ok(IntakeOutcome::Skipped {
+            slug: candidate.slug.clone(),
+            reason: "truncated_tree".to_owned(),
+        });
+    }
+
+    let fork_ep = format!("/repos/SharbhLabs/{}", candidate.slug);
+    let fork_exists = gh_api_json(&[&fork_ep]).is_ok();
+    if !fork_exists {
+        gh_repo_fork(&full_name, &candidate.slug)?;
+        let branch_ep = format!(
+            "/repos/SharbhLabs/{}/branches/{default_branch}",
+            candidate.slug
+        );
+        let mut ready = false;
+        for _ in 0..15 {
+            if gh_api_json(&[&branch_ep]).is_ok() {
+                ready = true;
+                break;
+            }
+            thread::sleep(Duration::from_secs(2));
+        }
+        if !ready {
+            if gh_api_json(&[&fork_ep]).is_err() {
+                return Ok(IntakeOutcome::Skipped {
+                    slug: candidate.slug.clone(),
+                    reason: "fork_network_alias".to_owned(),
+                });
+            }
+            return Err(AppError::runtime(format!(
+                "Fork SharbhLabs/{} branch '{default_branch}' did not become ready in 30s.",
+                candidate.slug
+            )));
+        }
+    }
+
+    harden_fork(&candidate.slug)?;
+
+    let mut entry = ManifestEntry {
+        slug: candidate.slug.clone(),
+        upstream_url: canonical_url,
+        default_branch,
+        pinned_sha: ZERO_SHA40.to_owned(),
+        license_tier: candidate.license_tier,
+        license_digest_sha256: ZERO_SHA64.to_owned(),
+        license_notes: candidate.license_notes.clone(),
+        status: EntryStatus::Active,
+    };
+
+    let license_files = match sync_entry(&mut entry, None)? {
+        SyncOutcome::Updated { license_files, .. } => license_files,
+        SyncOutcome::Unchanged { .. } => 0,
+        SyncOutcome::Quarantined { reason, .. } => {
+            return Err(AppError::policy(format!(
+                "Unexpected quarantine during initial intake for {}: {reason}",
+                candidate.slug
+            )));
+        }
+    };
+
+    let pinned_sha = entry.pinned_sha.clone();
+    manifest.entries.push(entry);
+    seen_sources.insert(full_lower);
+    if let Some(src) = source_lower {
+        seen_sources.insert(src);
+    }
+    manifest.save_atomic(manifest_path)?;
+
+    if pacing_ms > 0 {
+        thread::sleep(Duration::from_millis(pacing_ms));
+    }
+
+    Ok(IntakeOutcome::Added {
+        slug: candidate.slug.clone(),
+        upstream: full_name,
+        pinned_sha,
+        license_files,
+    })
 }

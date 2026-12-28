@@ -1,11 +1,16 @@
 use labs_sync::git::{
     RoomALock, bundle_repo, close_repo, open_repo, resolve_room_a_dir, validate_bundle_out_dir,
 };
-use labs_sync::github::{SyncOutcome, check_rate_limit, submit_swh_save, sync_entry, verify_fork};
+use labs_sync::github::{
+    IntakeOutcome, SyncOutcome, check_rate_limit, intake_candidate, parse_intake_tsv,
+    submit_swh_save, sync_entry, verify_fork,
+};
 use labs_sync::json;
 use labs_sync::manifest::Manifest;
 use labs_sync::{AppError, ExitKind};
+use std::collections::BTreeSet;
 use std::env;
+use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -15,6 +20,7 @@ fn print_usage() {
     println!("  labs-sync close <slug>");
     println!("  labs-sync sync <slug>|--all [--approve-license <sha256>] [--verify] [--json]");
     println!("  labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--json]");
+    println!("  labs-sync intake <tsv-file> [--min-pushed YYYY-MM-DD] [--pacing-ms N] [--json]");
 }
 
 fn run() -> Result<(), AppError> {
@@ -66,6 +72,7 @@ fn run() -> Result<(), AppError> {
         }
         "sync" => run_sync(&args[1..], &room_a_dir, &manifest_path, &mut manifest),
         "bundle" => run_bundle(&args[1..], &room_a_dir, &manifest),
+        "intake" => run_intake(&args[1..], &manifest_path, &mut manifest),
         other => {
             print_usage();
             Err(AppError::policy(format!("Unknown subcommand '{other}'.")))
@@ -330,6 +337,155 @@ fn run_bundle(
             receipts.len(),
             items.join(",")
         );
+    }
+    Ok(())
+}
+
+fn run_intake(
+    args: &[String],
+    manifest_path: &std::path::Path,
+    manifest: &mut Manifest,
+) -> Result<(), AppError> {
+    let mut tsv_path: Option<PathBuf> = None;
+    let mut min_pushed = "2025-12-29".to_owned();
+    let mut pacing_ms: u64 = 1500;
+    let mut as_json = false;
+
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--json" => as_json = true,
+            "--min-pushed" => {
+                let val = args
+                    .get(i + 1)
+                    .ok_or_else(|| AppError::policy("--min-pushed requires YYYY-MM-DD."))?;
+                min_pushed = val.to_owned();
+                i += 1;
+            }
+            "--pacing-ms" => {
+                let val = args
+                    .get(i + 1)
+                    .ok_or_else(|| AppError::policy("--pacing-ms requires an integer."))?;
+                pacing_ms = val
+                    .parse::<u64>()
+                    .map_err(|_| AppError::policy(format!("Invalid --pacing-ms '{val}'.")))?;
+                i += 1;
+            }
+            other if other.starts_with('-') => {
+                return Err(AppError::policy(format!("Unknown flag '{other}'.")));
+            }
+            path => {
+                if tsv_path.is_some() {
+                    return Err(AppError::policy("Specify only one <tsv-file>."));
+                }
+                tsv_path = Some(PathBuf::from(path));
+            }
+        }
+        i += 1;
+    }
+
+    let tsv_file = tsv_path.ok_or_else(|| {
+        AppError::policy(
+            "Usage: labs-sync intake <tsv-file> [--min-pushed YYYY-MM-DD] [--pacing-ms N] [--json]",
+        )
+    })?;
+    let tsv_text = fs::read_to_string(&tsv_file)
+        .map_err(|e| AppError::runtime(format!("Cannot read '{}': {e}", tsv_file.display())))?;
+    let candidates = parse_intake_tsv(&tsv_text)?;
+    let _remaining = check_rate_limit(100)?;
+
+    let mut seen_sources = BTreeSet::new();
+    for entry in &manifest.entries {
+        if let Ok((owner, repo)) = entry.upstream_owner_repo() {
+            seen_sources.insert(format!("{owner}/{repo}").to_ascii_lowercase());
+        }
+    }
+
+    let mut added = 0usize;
+    let mut already_present = 0usize;
+    let mut skipped: Vec<(String, String)> = Vec::new();
+    let mut failed: Vec<(String, String)> = Vec::new();
+    let total = candidates.len();
+
+    for (idx, candidate) in candidates.iter().enumerate() {
+        eprintln!("[{}/{}] intake {}", idx + 1, total, candidate.slug);
+        match intake_candidate(
+            candidate,
+            manifest,
+            manifest_path,
+            &mut seen_sources,
+            &min_pushed,
+            pacing_ms,
+        ) {
+            Ok(IntakeOutcome::Added {
+                slug,
+                upstream,
+                pinned_sha,
+                license_files,
+            }) => {
+                added += 1;
+                eprintln!(
+                    "  ADDED {slug} ({upstream}) sha={} license_files={license_files}",
+                    &pinned_sha[..12.min(pinned_sha.len())]
+                );
+            }
+            Ok(IntakeOutcome::AlreadyPresent { slug }) => {
+                already_present += 1;
+                eprintln!("  EXISTS {slug}");
+            }
+            Ok(IntakeOutcome::Skipped { slug, reason }) => {
+                eprintln!("  SKIP {slug}: {reason}");
+                skipped.push((slug, reason));
+            }
+            Err(err) => {
+                eprintln!("  FAIL {}: {}", candidate.slug, err.message);
+                failed.push((candidate.slug.clone(), err.message));
+            }
+        }
+    }
+
+    let ok = failed.is_empty();
+    if as_json {
+        let skipped_json: Vec<String> = skipped
+            .iter()
+            .map(|(s, r)| {
+                format!(
+                    "{{\"slug\":{},\"reason\":{}}}",
+                    json::escape_string(s),
+                    json::escape_string(r)
+                )
+            })
+            .collect();
+        let failed_json: Vec<String> = failed
+            .iter()
+            .map(|(s, r)| {
+                format!(
+                    "{{\"slug\":{},\"error\":{}}}",
+                    json::escape_string(s),
+                    json::escape_string(r)
+                )
+            })
+            .collect();
+        println!(
+            "{{\"ok\":{},\"added\":{},\"already_present\":{},\"skipped\":[{}],\"failed\":[{}]}}",
+            ok,
+            added,
+            already_present,
+            skipped_json.join(","),
+            failed_json.join(",")
+        );
+    } else {
+        println!(
+            "INTAKE SUMMARY: added={added} already_present={already_present} skipped={} failed={}",
+            skipped.len(),
+            failed.len()
+        );
+    }
+    if !ok {
+        return Err(AppError {
+            kind: ExitKind::Runtime,
+            message: format!("Intake finished with {} failed candidate(s).", failed.len()),
+        });
     }
     Ok(())
 }

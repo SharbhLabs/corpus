@@ -2,7 +2,7 @@ use labs_sync::git::{
     bundle_from_url, remove_tree_safe, set_tree_readonly, swhid_rev, validate_bundle_out_dir,
     validate_room_a_dir,
 };
-use labs_sync::github::is_license_path;
+use labs_sync::github::{is_license_path, parse_intake_tsv};
 use labs_sync::json;
 use labs_sync::manifest::{
     EntryStatus, LicenseTier, Manifest, ManifestEntry, ZERO_SHA40, ZERO_SHA64,
@@ -239,5 +239,32 @@ fn bundle_creates_verifies_restores_and_writes_sha256_sidecar()
     assert!(sidecar.contains(&format!("# pinned_sha: {pinned_sha}")));
 
     let _ = fs::remove_dir_all(&root);
+    Ok(())
+}
+
+#[test]
+fn intake_tsv_parses_valid_entries_and_rejects_bad_rows() -> Result<(), Box<dyn std::error::Error>>
+{
+    let valid = "# comment\n\nvelaterm\tvlinx-io/VelaTerm\tpermissive\tMIT\nwarp\twarpdotdev/warp\tcopyleft\tAGPL-3.0; warpui MIT\n";
+    let parsed = parse_intake_tsv(valid)?;
+    assert_eq!(parsed.len(), 2);
+    assert_eq!(parsed[0].slug, "velaterm");
+    assert_eq!(parsed[0].owner_repo, "vlinx-io/VelaTerm");
+    assert_eq!(parsed[0].license_tier, LicenseTier::Permissive);
+    assert_eq!(parsed[1].slug, "warp");
+    assert_eq!(parsed[1].license_tier, LicenseTier::Copyleft);
+
+    let dup = "warp\twarpdotdev/warp\tcopyleft\tAGPL-3.0\nwarp\tother/repo\tpermissive\tMIT\n";
+    assert!(parse_intake_tsv(dup).is_err());
+
+    let bad_tier = "foo\torg/foo\tproprietary\tClosed\n";
+    assert!(parse_intake_tsv(bad_tier).is_err());
+
+    let bad_repo = "foo\tnot-a-pair\tpermissive\tMIT\n";
+    assert!(parse_intake_tsv(bad_repo).is_err());
+
+    let bad_cols = "foo\torg/foo\tpermissive\n";
+    assert!(parse_intake_tsv(bad_cols).is_err());
+
     Ok(())
 }
