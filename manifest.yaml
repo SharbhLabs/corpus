@@ -27,7 +27,7 @@ entries:
   - slug: orca
     upstream_url: https://github.com/stablyai/orca.git
     default_branch: main
-    pinned_sha: "cdfa63967ab033bb6b81e224947934dcc7200dac"
+    pinned_sha: "c9ad22ad544335a6e18ff2b71163c0b0b595ffd3"
     license_tier: permissive
     license_digest_sha256: "4ef541748ae227cc771d17033e0eb8005d5bcd22d5863b2bf3285d3d77e7cc8d"
     license_notes: "MIT (private cloud/ connectors excluded)"
@@ -35,7 +35,7 @@ entries:
   - slug: gpui
     upstream_url: https://github.com/zed-industries/gpui.git
     default_branch: main
-    pinned_sha: "dae5f99965b8da7f845223060411f6ad9058de72"
+    pinned_sha: "65540dc32469966a7504550f8c730b05b355ec56"
     license_tier: permissive
     license_digest_sha256: "757d6f981dbc2155852331e2491a31d50c55e19e768843dce52a662557be84f6"
     license_notes: "Apache-2.0 (LICENSE-APACHE)"
@@ -67,7 +67,7 @@ entries:
   - slug: floem
     upstream_url: https://github.com/lapce/floem.git
     default_branch: main
-    pinned_sha: "6ef53e458ca0b6ed0a61076997990be137fcb2d1"
+    pinned_sha: "43c9da51bde81b65eaa6e4d90473d6e69857e1ce"
     license_tier: permissive
     license_digest_sha256: "4571c3fd74cf93356f3959a29647212e7ab36a811b4271c068e9fdbb881b9864"
     license_notes: "MIT"
