@@ -1,5 +1,10 @@
 //! Pure-Rust FIPS 180-4 SHA-256 and deterministic multi-file license digest.
 
+use crate::AppError;
+use std::fs::File;
+use std::io::Read;
+use std::path::Path;
+
 const K: [u32; 64] = [
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
     0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
@@ -165,6 +170,24 @@ pub fn sha256_hex(data: &[u8]) -> String {
     let mut h = Sha256::new();
     h.update(data);
     h.finalize_hex()
+}
+
+pub fn sha256_file(path: &Path) -> Result<String, AppError> {
+    let mut file = File::open(path).map_err(|e| {
+        AppError::runtime(format!("Cannot open '{}' for SHA-256: {e}", path.display()))
+    })?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 65_536];
+    loop {
+        let n = file.read(&mut buf).map_err(|e| {
+            AppError::runtime(format!("Cannot read '{}' for SHA-256: {e}", path.display()))
+        })?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+    }
+    Ok(hasher.finalize_hex())
 }
 
 /// Computes one deterministic FIPS 180-4 SHA-256 digest over license files:

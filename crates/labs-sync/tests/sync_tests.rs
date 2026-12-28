@@ -1,9 +1,15 @@
-use labs_sync::git::{remove_tree_safe, set_tree_readonly, validate_room_a_dir};
+use labs_sync::git::{
+    bundle_from_url, remove_tree_safe, set_tree_readonly, swhid_rev, validate_bundle_out_dir,
+    validate_room_a_dir,
+};
 use labs_sync::github::is_license_path;
 use labs_sync::json;
-use labs_sync::manifest::{EntryStatus, LicenseTier, Manifest};
-use labs_sync::sha256::{compute_license_digest, sha256_hex};
+use labs_sync::manifest::{
+    EntryStatus, LicenseTier, Manifest, ManifestEntry, ZERO_SHA40, ZERO_SHA64,
+};
+use labs_sync::sha256::{compute_license_digest, sha256_file, sha256_hex};
 use std::fs;
+use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 fn make_temp(prefix: &str) -> Result<std::path::PathBuf, Box<dyn std::error::Error>> {
@@ -137,5 +143,101 @@ fn readonly_lockdown_and_safe_remove_round_trip() -> Result<(), Box<dyn std::err
     set_tree_readonly(&dir, true)?;
     remove_tree_safe(&dir)?;
     assert!(!dir.exists());
+    Ok(())
+}
+
+#[test]
+fn bundle_rejects_out_dir_inside_sharbh() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = make_temp("labs-sync-bundle-bad")?;
+    let inside = dir.join("sharbh").join("bundles");
+    assert!(validate_bundle_out_dir(&inside).is_err());
+    let relative = std::path::Path::new("relative/bundles");
+    assert!(validate_bundle_out_dir(relative).is_err());
+    let _ = fs::remove_dir_all(&dir);
+    Ok(())
+}
+
+#[test]
+fn bundle_rejects_uninitialized_zero_sha() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = make_temp("labs-sync-bundle-zero")?;
+    let out_dir = dir.join("bundles");
+    let entry = ManifestEntry {
+        slug: "sample".to_owned(),
+        upstream_url: "https://github.com/example/sample.git".to_owned(),
+        default_branch: "main".to_owned(),
+        pinned_sha: ZERO_SHA40.to_owned(),
+        license_tier: LicenseTier::Permissive,
+        license_digest_sha256: ZERO_SHA64.to_owned(),
+        license_notes: "MIT".to_owned(),
+        status: EntryStatus::Active,
+    };
+    assert!(bundle_from_url(&entry, "file:///nonexistent", &out_dir, true).is_err());
+    let _ = fs::remove_dir_all(&dir);
+    Ok(())
+}
+
+#[test]
+fn bundle_creates_verifies_restores_and_writes_sha256_sidecar()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = make_temp("labs-sync-bundle-ok")?;
+    let src = root.join("origin");
+    let out_dir = root.join("bundles");
+    fs::create_dir_all(&src)?;
+
+    let run = |args: &[&str]| -> Result<String, Box<dyn std::error::Error>> {
+        let out = Command::new("git")
+            .current_dir(&src)
+            .args(args)
+            .env("GIT_AUTHOR_NAME", "Test User")
+            .env("GIT_AUTHOR_EMAIL", "test@example.com")
+            .env("GIT_COMMITTER_NAME", "Test User")
+            .env("GIT_COMMITTER_EMAIL", "test@example.com")
+            .output()?;
+        if !out.status.success() {
+            return Err(format!(
+                "git {:?} failed: {}",
+                args,
+                String::from_utf8_lossy(&out.stderr)
+            )
+            .into());
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
+    };
+
+    run(&["init", "--quiet", "-b", "main"])?;
+    fs::write(src.join("README.md"), b"v1\n")?;
+    run(&["add", "README.md"])?;
+    run(&["commit", "--quiet", "--no-gpg-sign", "-m", "init"])?;
+    let pinned_sha = run(&["rev-parse", "HEAD"])?;
+
+    fs::write(src.join("README.md"), b"v2\n")?;
+    run(&["add", "README.md"])?;
+    run(&["commit", "--quiet", "--no-gpg-sign", "-m", "advance"])?;
+
+    let entry = ManifestEntry {
+        slug: "sample".to_owned(),
+        upstream_url: "https://github.com/example/sample.git".to_owned(),
+        default_branch: "main".to_owned(),
+        pinned_sha: pinned_sha.clone(),
+        license_tier: LicenseTier::Permissive,
+        license_digest_sha256: sha256_hex(b"MIT"),
+        license_notes: "MIT".to_owned(),
+        status: EntryStatus::Active,
+    };
+
+    let src_url = format!("file://{}", src.display());
+    let receipt = bundle_from_url(&entry, &src_url, &out_dir, true)?;
+    assert!(receipt.bundle_path.is_file());
+    assert!(receipt.sidecar_path.is_file());
+    assert_eq!(receipt.swhid, swhid_rev(&pinned_sha));
+    assert_eq!(receipt.sha256, sha256_file(&receipt.bundle_path)?);
+    assert!(receipt.bytes > 0);
+
+    let sidecar = fs::read_to_string(&receipt.sidecar_path)?;
+    assert!(sidecar.contains(&receipt.sha256));
+    assert!(sidecar.contains(&format!("# swhid: swh:1:rev:{pinned_sha}")));
+    assert!(sidecar.contains(&format!("# pinned_sha: {pinned_sha}")));
+
+    let _ = fs::remove_dir_all(&root);
     Ok(())
 }

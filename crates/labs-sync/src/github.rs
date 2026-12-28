@@ -438,3 +438,35 @@ pub fn sync_entry(
         })
     }
 }
+
+pub fn submit_swh_save(upstream_url: &str) -> Result<String, AppError> {
+    let trimmed = upstream_url.trim().trim_end_matches('/');
+    let clean = trimmed.strip_suffix(".git").unwrap_or(trimmed);
+    if !clean.starts_with("https://") || clean.bytes().any(|b| b <= b' ' || b == 0x7f) {
+        return Err(AppError::policy(format!(
+            "Invalid upstream URL for Software Heritage Save Code Now: '{upstream_url}'."
+        )));
+    }
+    let endpoint =
+        format!("https://archive.softwareheritage.org/api/1/origin/save/git/url/{clean}/");
+    let out = Command::new("curl")
+        .args(["-fsSL", "--max-time", "20", "-X", "POST", &endpoint])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| AppError::runtime(format!("Failed to invoke curl for SWH: {e}")))?;
+    if !out.status.success() {
+        return Err(AppError::runtime(format!(
+            "SWH Save Code Now request failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        )));
+    }
+    let text = String::from_utf8(out.stdout)
+        .map_err(|e| AppError::runtime(format!("Non-UTF-8 response from SWH: {e}")))?;
+    let val = json::parse(&text)?;
+    let status = val
+        .get("save_request_status")
+        .and_then(Value::as_str)
+        .unwrap_or("unknown")
+        .to_owned();
+    Ok(status)
+}

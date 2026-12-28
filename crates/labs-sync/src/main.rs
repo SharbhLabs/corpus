@@ -1,9 +1,12 @@
-use labs_sync::git::{RoomALock, close_repo, open_repo, resolve_room_a_dir};
-use labs_sync::github::{SyncOutcome, check_rate_limit, sync_entry, verify_fork};
+use labs_sync::git::{
+    RoomALock, bundle_repo, close_repo, open_repo, resolve_room_a_dir, validate_bundle_out_dir,
+};
+use labs_sync::github::{SyncOutcome, check_rate_limit, submit_swh_save, sync_entry, verify_fork};
 use labs_sync::json;
 use labs_sync::manifest::Manifest;
 use labs_sync::{AppError, ExitKind};
 use std::env;
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 fn print_usage() {
@@ -11,6 +14,7 @@ fn print_usage() {
     println!("  labs-sync open <slug>");
     println!("  labs-sync close <slug>");
     println!("  labs-sync sync <slug>|--all [--approve-license <sha256>] [--verify] [--json]");
+    println!("  labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--json]");
 }
 
 fn run() -> Result<(), AppError> {
@@ -61,6 +65,7 @@ fn run() -> Result<(), AppError> {
             Ok(())
         }
         "sync" => run_sync(&args[1..], &room_a_dir, &manifest_path, &mut manifest),
+        "bundle" => run_bundle(&args[1..], &room_a_dir, &manifest),
         other => {
             print_usage();
             Err(AppError::policy(format!("Unknown subcommand '{other}'.")))
@@ -217,6 +222,114 @@ fn run_sync(
             message: "One or more repositories failed sync or verification policy checks."
                 .to_owned(),
         });
+    }
+    Ok(())
+}
+
+fn run_bundle(
+    args: &[String],
+    room_a_dir: &std::path::Path,
+    manifest: &Manifest,
+) -> Result<(), AppError> {
+    let mut target_slug: Option<String> = None;
+    let mut bundle_all = false;
+    let mut out_dir_arg: Option<PathBuf> = None;
+    let mut submit_swh = false;
+    let mut as_json = false;
+
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--all" => bundle_all = true,
+            "--swh" => submit_swh = true,
+            "--json" => as_json = true,
+            "--out-dir" => {
+                let val = args
+                    .get(i + 1)
+                    .ok_or_else(|| AppError::policy("--out-dir requires an absolute path."))?;
+                out_dir_arg = Some(PathBuf::from(val));
+                i += 1;
+            }
+            other if other.starts_with('-') => {
+                return Err(AppError::policy(format!("Unknown flag '{other}'.")));
+            }
+            slug => {
+                if target_slug.is_some() {
+                    return Err(AppError::policy("Specify only one <slug> or --all."));
+                }
+                target_slug = Some(slug.to_owned());
+            }
+        }
+        i += 1;
+    }
+
+    if bundle_all == target_slug.is_some() {
+        return Err(AppError::policy(
+            "Usage: labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--json]",
+        ));
+    }
+
+    let raw_out_dir = out_dir_arg.unwrap_or_else(|| room_a_dir.join("bundles"));
+    let out_dir = validate_bundle_out_dir(&raw_out_dir)?;
+
+    let slugs: Vec<String> = if bundle_all {
+        manifest.entries.iter().map(|e| e.slug.clone()).collect()
+    } else if let Some(s) = target_slug {
+        if manifest.find(&s).is_none() {
+            return Err(AppError::policy(format!("Unknown slug '{s}'.")));
+        }
+        vec![s]
+    } else {
+        Vec::new()
+    };
+
+    let mut receipts = Vec::with_capacity(slugs.len());
+    for slug in &slugs {
+        let entry = manifest
+            .find(slug)
+            .ok_or_else(|| AppError::runtime(format!("Missing manifest entry '{slug}'.")))?;
+        let mut receipt = bundle_repo(entry, &out_dir)?;
+        if submit_swh {
+            match submit_swh_save(&entry.upstream_url) {
+                Ok(status) => receipt.swh_status = Some(status),
+                Err(err) => {
+                    receipt.swh_warning = Some(err.message.clone());
+                    if !as_json {
+                        eprintln!("WARN {slug}: SWH submission failed: {}", err.message);
+                    }
+                }
+            }
+        }
+        if !as_json {
+            let swh_note = receipt.swh_status.as_deref().map_or("", |s| s);
+            if swh_note.is_empty() {
+                println!(
+                    "OK {slug}: bundle={} bytes={} sha256={} swhid={}",
+                    receipt.bundle_path.display(),
+                    receipt.bytes,
+                    receipt.sha256,
+                    receipt.swhid
+                );
+            } else {
+                println!(
+                    "OK {slug}: bundle={} bytes={} sha256={} swhid={} swh_status={swh_note}",
+                    receipt.bundle_path.display(),
+                    receipt.bytes,
+                    receipt.sha256,
+                    receipt.swhid
+                );
+            }
+        }
+        receipts.push(receipt);
+    }
+
+    if as_json {
+        let items: Vec<String> = receipts.iter().map(|r| r.to_json()).collect();
+        println!(
+            "{{\"ok\":true,\"count\":{},\"bundles\":[{}]}}",
+            receipts.len(),
+            items.join(",")
+        );
     }
     Ok(())
 }
