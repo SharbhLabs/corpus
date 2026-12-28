@@ -1,0 +1,130 @@
+schema_version: 1
+entries:
+  - slug: opencode
+    upstream_url: https://github.com/anomalyco/opencode.git
+    default_branch: dev
+    pinned_sha: "297d9085528df3bc308ac8ab2a33799e37336ab7"
+    license_tier: permissive
+    license_digest_sha256: "c8cadba416faecd00000ff77d4285f39796f9a9d668d24460864806ff84c66c9"
+    license_notes: "MIT"
+    status: active
+  - slug: rscode
+    upstream_url: https://github.com/rokartur/rscode.git
+    default_branch: main
+    pinned_sha: "e823e9b49b5093fa2079f9cb86404dff20fdf4b1"
+    license_tier: permissive
+    license_digest_sha256: "10c98e67543068a074f910cd9a7793a614f9a8014a28845257f43eb89b14eb74"
+    license_notes: "Apache-2.0 (VS Code MIT NOTICE.txt)"
+    status: active
+  - slug: zed
+    upstream_url: https://github.com/zed-industries/zed.git
+    default_branch: main
+    pinned_sha: "653d9b9fb1201edc55902db5996e190e260f720c"
+    license_tier: copyleft
+    license_digest_sha256: "ad2569af4a9270b9ffdaabfece0cceba370f7af37c4654805e0df6b9e035d846"
+    license_notes: "GPL-3.0-or-later editor, AGPL-3.0-or-later collab, Apache-2.0 crates/gpui"
+    status: active
+  - slug: orca
+    upstream_url: https://github.com/stablyai/orca.git
+    default_branch: main
+    pinned_sha: "cdfa63967ab033bb6b81e224947934dcc7200dac"
+    license_tier: permissive
+    license_digest_sha256: "4ef541748ae227cc771d17033e0eb8005d5bcd22d5863b2bf3285d3d77e7cc8d"
+    license_notes: "MIT (private cloud/ connectors excluded)"
+    status: active
+  - slug: gpui
+    upstream_url: https://github.com/zed-industries/gpui.git
+    default_branch: main
+    pinned_sha: "dae5f99965b8da7f845223060411f6ad9058de72"
+    license_tier: permissive
+    license_digest_sha256: "757d6f981dbc2155852331e2491a31d50c55e19e768843dce52a662557be84f6"
+    license_notes: "Apache-2.0 (LICENSE-APACHE)"
+    status: active
+  - slug: rune
+    upstream_url: https://github.com/anomalyco/rune.git
+    default_branch: dev
+    pinned_sha: "076336d798f29f4258988f2a9bd72dbf4d6f8373"
+    license_tier: permissive
+    license_digest_sha256: "5d7c35f61c20d072427f039ee37efffcb093da7fab6ce83406dda208dbba1ca5"
+    license_notes: "MIT"
+    status: active
+  - slug: xilem
+    upstream_url: https://github.com/linebender/xilem.git
+    default_branch: main
+    pinned_sha: "ca9a62e3ff321451b136ec106d97fc095cee4450"
+    license_tier: permissive
+    license_digest_sha256: "c14bc9a0e750805cce202c84c53acf9a98940bde80b7b8da078ea98da93c01d3"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: iced
+    upstream_url: https://github.com/iced-rs/iced.git
+    default_branch: master
+    pinned_sha: "1778a675d3183f40c2e7cc2ab3234fe03cdba734"
+    license_tier: permissive
+    license_digest_sha256: "0beae3fdeaddb97147f59a1a995d8d6ff6db113d6f5cc240ff0dfb4f9be82e61"
+    license_notes: "MIT"
+    status: active
+  - slug: floem
+    upstream_url: https://github.com/lapce/floem.git
+    default_branch: main
+    pinned_sha: "6ef53e458ca0b6ed0a61076997990be137fcb2d1"
+    license_tier: permissive
+    license_digest_sha256: "4571c3fd74cf93356f3959a29647212e7ab36a811b4271c068e9fdbb881b9864"
+    license_notes: "MIT"
+    status: active
+  - slug: makepad
+    upstream_url: https://github.com/makepad/makepad.git
+    default_branch: main
+    pinned_sha: "15cf31c3a0f67f762acf7c382b8322554b6415d3"
+    license_tier: permissive
+    license_digest_sha256: "dbcc6ad28c496012144b51c7a0032974b4a01224056b531a268d97e1a800d2d2"
+    license_notes: "MIT"
+    status: active
+  - slug: vizia
+    upstream_url: https://github.com/vizia/vizia.git
+    default_branch: main
+    pinned_sha: "620d1b3f2fcd1cfa07689541649b1d8b05b70d2b"
+    license_tier: permissive
+    license_digest_sha256: "df2ed07d25100619774e4b3ebbba776e03905064343dfee9e91f79655f1d4428"
+    license_notes: "MIT"
+    status: active
+  - slug: ribir
+    upstream_url: https://github.com/RibirX/Ribir.git
+    default_branch: master
+    pinned_sha: "f9d9f5b09fe2d1ff8130f3211833831949319d5d"
+    license_tier: permissive
+    license_digest_sha256: "4f948c5b84114917dd2118bc4dd7a241eb5e43e9aadc65aa8b234ca3bcc8927d"
+    license_notes: "MIT"
+    status: active
+  - slug: freya
+    upstream_url: https://github.com/freya-rs/freya.git
+    default_branch: main
+    pinned_sha: "e09f2d7b35db1d1c7f4aecee5489c09a4246a4cc"
+    license_tier: permissive
+    license_digest_sha256: "5e5188b0ed586443b2f9bae92aa056eab3a44863112af4620e45756ec81a6992"
+    license_notes: "MIT"
+    status: active
+  - slug: dioxus
+    upstream_url: https://github.com/DioxusLabs/dioxus.git
+    default_branch: main
+    pinned_sha: "6fb42d6b6444db1606b198111ce5cc4eb26fb058"
+    license_tier: permissive
+    license_digest_sha256: "b0141a71ea09e7ecd2f39b98d6a198f3d4585cdbe849f97f6c6d242c63a1defe"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: blitz
+    upstream_url: https://github.com/DioxusLabs/blitz.git
+    default_branch: main
+    pinned_sha: "5a130bcb418d6d51215196f982bf7b26a73d4512"
+    license_tier: permissive
+    license_digest_sha256: "a0658ee567065377296a89b2f9290aa743f524bd34ba210b59fc728910754d54"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: waterui
+    upstream_url: https://github.com/water-rs/waterui.git
+    default_branch: main
+    pinned_sha: "e7feda4bec7954db501c347f86611610cab7d0df"
+    license_tier: permissive
+    license_digest_sha256: "b927d062646978c62d4f7b7aa9846c56e7bd5a7fc9cce40faf2bde0dccfc768e"
+    license_notes: "Apache-2.0"
+    status: active

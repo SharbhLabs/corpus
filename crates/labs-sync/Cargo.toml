@@ -1,0 +1,14 @@
+[package]
+name = "labs-sync"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Zero-dependency pure-Rust Room A corpus checkout and pre-flight sync CLI for SharbhLabs."
+
+[dependencies]
+
+[lints]
+workspace = true

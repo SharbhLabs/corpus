@@ -1,0 +1,6 @@
+/target/
+repos/
+*.bundle
+.labs-sync.lock
+tantrh-inventory-*.json
+.DS_Store
