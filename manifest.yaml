@@ -128,3 +128,75 @@ entries:
     license_digest_sha256: "b927d062646978c62d4f7b7aa9846c56e7bd5a7fc9cce40faf2bde0dccfc768e"
     license_notes: "Apache-2.0"
     status: active
+  - slug: ghostty
+    upstream_url: https://github.com/ghostty-org/ghostty.git
+    default_branch: main
+    pinned_sha: "7141f98deb36e7bc14d2786d6a5eacd0e009a7a4"
+    license_tier: permissive
+    license_digest_sha256: "be5570085be549b7d450795c98409ab080b2b874b5caa10af071b65ae2103639"
+    license_notes: "MIT"
+    status: active
+  - slug: alacritty
+    upstream_url: https://github.com/alacritty/alacritty.git
+    default_branch: master
+    pinned_sha: "407c3980a89f5e938d0bc3facfa2222fe0af2a79"
+    license_tier: permissive
+    license_digest_sha256: "1d5ec71c1afb7821b0fdf81ac05780e6513315de1e23402da66fcc95f1b9fbb7"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: wezterm
+    upstream_url: https://github.com/wezterm/wezterm.git
+    default_branch: main
+    pinned_sha: "5bd1a6af071cb65279e1bd0bd2aa2b455adb0050"
+    license_tier: permissive
+    license_digest_sha256: "5a776ec8e45a909c1c0ea05f4e3c4e7e2fa5bd6f0faa71efbfb6ef25e4d7c3fd"
+    license_notes: "MIT (multi-license NOASSERTION; root LICENSE.md MIT)"
+    status: active
+  - slug: helix
+    upstream_url: https://github.com/helix-editor/helix.git
+    default_branch: master
+    pinned_sha: "ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4"
+    license_tier: copyleft
+    license_digest_sha256: "da6c78af84b6e04f9678ad779b308096ce7e0ca01793469042571cfa4753af40"
+    license_notes: "MPL-2.0"
+    status: active
+  - slug: lapce
+    upstream_url: https://github.com/lapce/lapce.git
+    default_branch: master
+    pinned_sha: "a0b4bbc2fbc33041ce2acdfb66657d084c2d1a07"
+    license_tier: permissive
+    license_digest_sha256: "be502b49f6a265d0f8148bf7e3bb67ec6996602ef876dbe50f05d2f1903221b9"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: continue
+    upstream_url: https://github.com/continuedev/continue.git
+    default_branch: main
+    pinned_sha: "5522c6f44ca0ac3528b37244818fbfa39b5af470"
+    license_tier: permissive
+    license_digest_sha256: "1f464895517319b982391fb1a9442f78e8b0b1391e66254e73eeb368fe86a3d9"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: cline
+    upstream_url: https://github.com/cline/cline.git
+    default_branch: main
+    pinned_sha: "9989d14323e87ca176c90916100e9437751b9129"
+    license_tier: permissive
+    license_digest_sha256: "aa958bd6cc1a2917bb5c4a5dbf305c5f78ab77d0e10647c9517c0a06791804fc"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: codex
+    upstream_url: https://github.com/openai/codex.git
+    default_branch: main
+    pinned_sha: "cfbdbdcc4a6308425c91e70d30fca332f1bdd530"
+    license_tier: permissive
+    license_digest_sha256: "f6c82036ce225619111ed3561a9752b1d464825682ac6cd7152d6ff7f5d393b9"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: gemini-cli
+    upstream_url: https://github.com/google-gemini/gemini-cli.git
+    default_branch: main
+    pinned_sha: "65067659da4db7a7f354379b7aa118b3cf2b749a"
+    license_tier: permissive
+    license_digest_sha256: "f0adc5472faee18bbe300eafde90108e01f66ce0dafe547eef7583f6bb57e626"
+    license_notes: "Apache-2.0"
+    status: active
