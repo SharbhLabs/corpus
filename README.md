@@ -29,7 +29,7 @@ Build with Cargo using stable Rust (`1.92.0+`, Edition `2024`).
 * `labs-sync open <slug>` — fetch exact `pinned_sha` (`--depth 1 --no-tags --no-recurse-submodules`), detach `HEAD`, set `remote.origin.pushurl no_push`, and set read-only permissions.
 * `labs-sync close <slug>` — restore write permissions without following symlinks and remove `$SRX_ROOM_A_DIR/repos/<license_tier>/<slug>`.
 * `labs-sync sync <slug>|--all [--approve-license <sha256>] [--verify] [--json]` — run pre-flight rate-limit, Compare API (`behind_by == 0`), and multi-file license SHA-256 checks before `merge-upstream`.
-* `labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--json]` — create an unshallowed bare clone, build and verify a Git bundle, restore into a clean directory to assert `HEAD == pinned_sha`, write a FIPS 180-4 `.bundle.sha256` sidecar with `swh:1:rev:<pinned_sha>`, and optionally call Software Heritage Save Code Now.
+* `labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--force] [--json]` — create an unshallowed bare clone, build and verify a Git bundle, restore into a clean directory to assert `HEAD == pinned_sha`, write a FIPS 180-4 `.bundle.sha256` sidecar with `swh:1:rev:<pinned_sha>`, and optionally call Software Heritage Save Code Now. `--all` skips already-verified bundles unless `--force` is passed.
 * `labs-sync intake <tsv-file> [--min-pushed YYYY-MM-DD] [--pacing-ms N] [--json]` — fork, harden (two rulesets, Actions/Issues off, topics set), pin, and atomically record eligible candidates from a 4-column TSV (`slug`, `owner/repo`, `tier`, `notes`) while skipping stale, archived, duplicate, or fork-network-colliding repositories.
 
 ### Exit Codes

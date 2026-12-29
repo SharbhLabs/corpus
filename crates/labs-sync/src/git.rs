@@ -560,6 +560,58 @@ pub fn bundle_from_url(
     })
 }
 
+pub fn verify_existing_bundle(entry: &ManifestEntry, out_dir: &Path) -> Option<BundleReceipt> {
+    if entry.pinned_sha == ZERO_SHA40 {
+        return None;
+    }
+    let short_sha = &entry.pinned_sha[..12.min(entry.pinned_sha.len())];
+    let bundle_name = format!("{}-{short_sha}.bundle", entry.slug);
+    let sidecar_name = format!("{bundle_name}.sha256");
+    let bundle_path = out_dir.join(&bundle_name);
+    let sidecar_path = out_dir.join(&sidecar_name);
+
+    let b_meta = fs::symlink_metadata(&bundle_path).ok()?;
+    let s_meta = fs::symlink_metadata(&sidecar_path).ok()?;
+    if b_meta.file_type().is_symlink()
+        || !b_meta.is_file()
+        || b_meta.len() == 0
+        || s_meta.file_type().is_symlink()
+        || !s_meta.is_file()
+    {
+        return None;
+    }
+    let sidecar_text = fs::read_to_string(&sidecar_path).ok()?;
+    let first_line = sidecar_text.lines().next()?;
+    let (expected_sha, recorded_name) = first_line.split_once("  ")?;
+    if recorded_name != bundle_name
+        || expected_sha.len() != 64
+        || !expected_sha.bytes().all(|b| b.is_ascii_hexdigit())
+    {
+        return None;
+    }
+    let swhid = swhid_rev(&entry.pinned_sha);
+    if !sidecar_text.contains(&format!("# pinned_sha: {}", entry.pinned_sha))
+        || !sidecar_text.contains(&format!("# swhid: {swhid}"))
+    {
+        return None;
+    }
+    let actual_sha = sha256_file(&bundle_path).ok()?;
+    if !actual_sha.eq_ignore_ascii_case(expected_sha) {
+        return None;
+    }
+    Some(BundleReceipt {
+        slug: entry.slug.clone(),
+        pinned_sha: entry.pinned_sha.clone(),
+        swhid,
+        bundle_path,
+        sidecar_path,
+        sha256: actual_sha,
+        bytes: b_meta.len(),
+        swh_status: None,
+        swh_warning: None,
+    })
+}
+
 pub fn bundle_repo(entry: &ManifestEntry, out_dir: &Path) -> Result<BundleReceipt, AppError> {
     bundle_from_url(entry, &entry.fork_url(), out_dir, false)
 }

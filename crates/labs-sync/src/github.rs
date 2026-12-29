@@ -38,6 +38,11 @@ fn is_transient_rate_limit(stderr: &str) -> bool {
         || lower.contains("was submitted too quickly")
         || lower.contains("http 429")
         || lower.contains("api rate limit exceeded")
+        || lower.contains("operation timed out")
+        || lower.contains("i/o timeout")
+        || lower.contains("tls handshake timeout")
+        || lower.contains("connection reset")
+        || lower.contains("unexpected eof")
 }
 
 pub fn gh_api_bytes(args: &[&str]) -> Result<Vec<u8>, AppError> {

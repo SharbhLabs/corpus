@@ -1,6 +1,6 @@
 use labs_sync::git::{
     bundle_from_url, remove_tree_safe, set_tree_readonly, swhid_rev, validate_bundle_out_dir,
-    validate_room_a_dir,
+    validate_room_a_dir, verify_existing_bundle,
 };
 use labs_sync::github::{is_license_path, parse_intake_tsv};
 use labs_sync::json;
@@ -237,6 +237,10 @@ fn bundle_creates_verifies_restores_and_writes_sha256_sidecar()
     assert!(sidecar.contains(&receipt.sha256));
     assert!(sidecar.contains(&format!("# swhid: swh:1:rev:{pinned_sha}")));
     assert!(sidecar.contains(&format!("# pinned_sha: {pinned_sha}")));
+
+    assert!(verify_existing_bundle(&entry, &out_dir).is_some());
+    fs::write(&receipt.bundle_path, b"corrupted")?;
+    assert!(verify_existing_bundle(&entry, &out_dir).is_none());
 
     let _ = fs::remove_dir_all(&root);
     Ok(())

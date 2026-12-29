@@ -1,5 +1,6 @@
 use labs_sync::git::{
     RoomALock, bundle_repo, close_repo, open_repo, resolve_room_a_dir, validate_bundle_out_dir,
+    verify_existing_bundle,
 };
 use labs_sync::github::{
     IntakeOutcome, SyncOutcome, check_rate_limit, intake_candidate, parse_intake_tsv,
@@ -19,7 +20,7 @@ fn print_usage() {
     println!("  labs-sync open <slug>");
     println!("  labs-sync close <slug>");
     println!("  labs-sync sync <slug>|--all [--approve-license <sha256>] [--verify] [--json]");
-    println!("  labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--json]");
+    println!("  labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--force] [--json]");
     println!("  labs-sync intake <tsv-file> [--min-pushed YYYY-MM-DD] [--pacing-ms N] [--json]");
 }
 
@@ -242,6 +243,7 @@ fn run_bundle(
     let mut bundle_all = false;
     let mut out_dir_arg: Option<PathBuf> = None;
     let mut submit_swh = false;
+    let mut force = false;
     let mut as_json = false;
 
     let mut i = 0;
@@ -249,6 +251,7 @@ fn run_bundle(
         match args[i].as_str() {
             "--all" => bundle_all = true,
             "--swh" => submit_swh = true,
+            "--force" => force = true,
             "--json" => as_json = true,
             "--out-dir" => {
                 let val = args
@@ -272,7 +275,7 @@ fn run_bundle(
 
     if bundle_all == target_slug.is_some() {
         return Err(AppError::policy(
-            "Usage: labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--json]",
+            "Usage: labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--force] [--json]",
         ));
     }
 
@@ -290,12 +293,35 @@ fn run_bundle(
         Vec::new()
     };
 
-    let mut receipts = Vec::with_capacity(slugs.len());
-    for slug in &slugs {
+    let total = slugs.len();
+    let mut receipts = Vec::with_capacity(total);
+    let mut skipped_existing = 0usize;
+    let mut failed: Vec<(String, String)> = Vec::new();
+    for (idx, slug) in slugs.iter().enumerate() {
         let entry = manifest
             .find(slug)
             .ok_or_else(|| AppError::runtime(format!("Missing manifest entry '{slug}'.")))?;
-        let mut receipt = bundle_repo(entry, &out_dir)?;
+        if bundle_all
+            && !force
+            && let Some(existing) = verify_existing_bundle(entry, &out_dir)
+        {
+            skipped_existing += 1;
+            eprintln!("[{}/{}] SKIP {slug} (verified existing)", idx + 1, total);
+            receipts.push(existing);
+            continue;
+        }
+        if bundle_all {
+            eprintln!("[{}/{}] bundle {slug}", idx + 1, total);
+        }
+        let mut receipt = match bundle_repo(entry, &out_dir) {
+            Ok(r) => r,
+            Err(err) if bundle_all => {
+                eprintln!("  FAIL {slug}: {}", err.message);
+                failed.push((slug.clone(), err.message));
+                continue;
+            }
+            Err(err) => return Err(err),
+        };
         if submit_swh {
             match submit_swh_save(&entry.upstream_url) {
                 Ok(status) => receipt.swh_status = Some(status),
@@ -330,13 +356,33 @@ fn run_bundle(
         receipts.push(receipt);
     }
 
+    let ok = failed.is_empty();
     if as_json {
         let items: Vec<String> = receipts.iter().map(|r| r.to_json()).collect();
+        let failed_json: Vec<String> = failed
+            .iter()
+            .map(|(s, e)| {
+                format!(
+                    "{{\"slug\":{},\"error\":{}}}",
+                    json::escape_string(s),
+                    json::escape_string(e)
+                )
+            })
+            .collect();
         println!(
-            "{{\"ok\":true,\"count\":{},\"bundles\":[{}]}}",
+            "{{\"ok\":{},\"count\":{},\"skipped_existing\":{},\"failed\":[{}],\"bundles\":[{}]}}",
+            ok,
             receipts.len(),
+            skipped_existing,
+            failed_json.join(","),
             items.join(",")
         );
+    }
+    if !ok {
+        return Err(AppError {
+            kind: ExitKind::Runtime,
+            message: format!("Bundle finished with {} failed repo(s).", failed.len()),
+        });
     }
     Ok(())
 }
