@@ -23,7 +23,9 @@ fn print_usage() {
         "  labs-sync sync <slug>|--all [--offset N] [--limit M] [--wait-rate-limit] [--approve-license <sha256>] [--verify] [--json]"
     );
     println!("  labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--force] [--json]");
-    println!("  labs-sync intake <tsv-file> [--min-pushed YYYY-MM-DD] [--pacing-ms N] [--json]");
+    println!(
+        "  labs-sync intake <tsv-file> [--min-pushed YYYY-MM-DD] [--pacing-ms N] [--wait-rate-limit] [--json]"
+    );
 }
 
 fn slice_slugs(all: &[String], offset: usize, limit: Option<usize>) -> Vec<String> {
@@ -468,11 +470,13 @@ fn run_intake(
     let mut tsv_path: Option<PathBuf> = None;
     let mut min_pushed = "2025-12-29".to_owned();
     let mut pacing_ms: u64 = 1500;
+    let mut wait_rate_limit = false;
     let mut as_json = false;
 
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "--wait-rate-limit" => wait_rate_limit = true,
             "--json" => as_json = true,
             "--min-pushed" => {
                 let val = args
@@ -505,13 +509,17 @@ fn run_intake(
 
     let tsv_file = tsv_path.ok_or_else(|| {
         AppError::policy(
-            "Usage: labs-sync intake <tsv-file> [--min-pushed YYYY-MM-DD] [--pacing-ms N] [--json]",
+            "Usage: labs-sync intake <tsv-file> [--min-pushed YYYY-MM-DD] [--pacing-ms N] [--wait-rate-limit] [--json]",
         )
     })?;
     let tsv_text = fs::read_to_string(&tsv_file)
         .map_err(|e| AppError::runtime(format!("Cannot read '{}': {e}", tsv_file.display())))?;
     let candidates = parse_intake_tsv(&tsv_text)?;
-    let _remaining = check_rate_limit(100)?;
+    if wait_rate_limit {
+        ensure_rate_limit_or_wait(300, true)?;
+    } else {
+        let _remaining = check_rate_limit(100)?;
+    }
 
     let mut seen_sources = BTreeSet::new();
     for entry in &manifest.entries {
@@ -527,6 +535,9 @@ fn run_intake(
     let total = candidates.len();
 
     for (idx, candidate) in candidates.iter().enumerate() {
+        if wait_rate_limit && idx > 0 && idx % 20 == 0 {
+            ensure_rate_limit_or_wait(300, true)?;
+        }
         eprintln!("[{}/{}] intake {}", idx + 1, total, candidate.slug);
         match intake_candidate(
             candidate,
