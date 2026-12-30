@@ -3,8 +3,8 @@ use labs_sync::git::{
     verify_existing_bundle,
 };
 use labs_sync::github::{
-    IntakeOutcome, SyncOutcome, check_rate_limit, intake_candidate, parse_intake_tsv,
-    submit_swh_save, sync_entry, verify_fork,
+    IntakeOutcome, SyncOutcome, check_rate_limit, ensure_rate_limit_or_wait, intake_candidate,
+    parse_intake_tsv, submit_swh_save, sync_entry, verify_fork,
 };
 use labs_sync::json;
 use labs_sync::manifest::Manifest;
@@ -19,9 +19,19 @@ fn print_usage() {
     println!("Usage:");
     println!("  labs-sync open <slug>");
     println!("  labs-sync close <slug>");
-    println!("  labs-sync sync <slug>|--all [--approve-license <sha256>] [--verify] [--json]");
+    println!(
+        "  labs-sync sync <slug>|--all [--offset N] [--limit M] [--wait-rate-limit] [--approve-license <sha256>] [--verify] [--json]"
+    );
     println!("  labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--force] [--json]");
     println!("  labs-sync intake <tsv-file> [--min-pushed YYYY-MM-DD] [--pacing-ms N] [--json]");
+}
+
+fn slice_slugs(all: &[String], offset: usize, limit: Option<usize>) -> Vec<String> {
+    let iter = all.iter().skip(offset);
+    match limit {
+        Some(n) => iter.take(n).cloned().collect(),
+        None => iter.cloned().collect(),
+    }
 }
 
 fn run() -> Result<(), AppError> {
@@ -89,6 +99,10 @@ fn run_sync(
 ) -> Result<(), AppError> {
     let mut target_slug: Option<String> = None;
     let mut sync_all = false;
+    let mut offset: usize = 0;
+    let mut offset_set = false;
+    let mut limit: Option<usize> = None;
+    let mut wait_rate_limit = false;
     let mut approve_license: Option<String> = None;
     let mut verify = false;
     let mut as_json = false;
@@ -98,7 +112,31 @@ fn run_sync(
         match args[i].as_str() {
             "--all" => sync_all = true,
             "--verify" => verify = true,
+            "--wait-rate-limit" => wait_rate_limit = true,
             "--json" => as_json = true,
+            "--offset" => {
+                let val = args
+                    .get(i + 1)
+                    .ok_or_else(|| AppError::policy("--offset requires a non-negative integer."))?;
+                offset = val
+                    .parse::<usize>()
+                    .map_err(|_| AppError::policy(format!("Invalid --offset value '{val}'.")))?;
+                offset_set = true;
+                i += 1;
+            }
+            "--limit" => {
+                let val = args
+                    .get(i + 1)
+                    .ok_or_else(|| AppError::policy("--limit requires a positive integer."))?;
+                let parsed = val
+                    .parse::<usize>()
+                    .map_err(|_| AppError::policy(format!("Invalid --limit value '{val}'.")))?;
+                if parsed == 0 {
+                    return Err(AppError::policy("--limit must be >= 1."));
+                }
+                limit = Some(parsed);
+                i += 1;
+            }
             "--approve-license" => {
                 let val = args.get(i + 1).ok_or_else(|| {
                     AppError::policy(
@@ -123,12 +161,16 @@ fn run_sync(
 
     if sync_all == target_slug.is_some() {
         return Err(AppError::policy(
-            "Usage: labs-sync sync <slug>|--all [--approve-license <sha256>] [--verify] [--json]",
+            "Usage: labs-sync sync <slug>|--all [--offset N] [--limit M] [--wait-rate-limit] [--approve-license <sha256>] [--verify] [--json]",
         ));
+    }
+    if (offset_set || limit.is_some()) && !sync_all {
+        return Err(AppError::policy("--offset and --limit require --all."));
     }
 
     let slugs: Vec<String> = if sync_all {
-        manifest.entries.iter().map(|e| e.slug.clone()).collect()
+        let all: Vec<String> = manifest.entries.iter().map(|e| e.slug.clone()).collect();
+        slice_slugs(&all, offset, limit)
     } else if let Some(s) = target_slug {
         if manifest.find(&s).is_none() {
             return Err(AppError::policy(format!("Unknown slug '{s}'.")));
@@ -138,15 +180,46 @@ fn run_sync(
         Vec::new()
     };
 
-    let estimated_calls = (slugs.len() as i64) * if verify { 12 } else { 6 };
-    let _remaining = check_rate_limit(estimated_calls)?;
+    if slugs.is_empty() {
+        if verify && as_json {
+            println!("{{\"ok\":true,\"count\":0,\"repos\":[]}}");
+        }
+        return Ok(());
+    }
+
+    const CHUNK_SIZE: usize = 25;
+    let per_repo_calls: i64 = if verify { 12 } else { 6 };
+    let estimated_calls = (slugs.len() as i64) * per_repo_calls;
+    if wait_rate_limit {
+        let initial_chunk = slugs.len().min(CHUNK_SIZE) as i64;
+        ensure_rate_limit_or_wait(per_repo_calls * initial_chunk, true)?;
+    } else if estimated_calls + 50 > 4950 {
+        return Err(AppError::rate_limit(format!(
+            "Batch of {} repos estimates {estimated_calls} API calls (exceeds one 5,000/hr core window); pass --wait-rate-limit or slice with --offset N --limit M.",
+            slugs.len()
+        )));
+    } else {
+        let _remaining = check_rate_limit(estimated_calls)?;
+    }
 
     let mut any_quarantined = false;
     let mut any_verify_failed = false;
     let mut manifest_dirty = false;
     let mut verify_reports = Vec::new();
 
-    for slug in &slugs {
+    for (idx, slug) in slugs.iter().enumerate() {
+        if wait_rate_limit && idx > 0 && idx % CHUNK_SIZE == 0 {
+            let remaining_chunk = (slugs.len() - idx).min(CHUNK_SIZE) as i64;
+            ensure_rate_limit_or_wait(per_repo_calls * remaining_chunk, true)?;
+        }
+        if sync_all {
+            eprintln!(
+                "[{}/{}] {} {slug}",
+                idx + 1,
+                slugs.len(),
+                if verify { "verify" } else { "sync" }
+            );
+        }
         let entry = manifest
             .find_mut(slug)
             .ok_or_else(|| AppError::runtime(format!("Missing manifest entry '{slug}'.")))?;
@@ -543,5 +616,23 @@ fn main() -> ExitCode {
             eprintln!("ERROR: {}", err.message);
             ExitCode::from(err.kind.code() as u8)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::slice_slugs;
+
+    #[test]
+    fn slice_slugs_handles_full_window_and_bounds() {
+        let all: Vec<String> = ["a", "b", "c", "d"]
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        assert_eq!(slice_slugs(&all, 0, None), all);
+        assert_eq!(slice_slugs(&all, 1, Some(2)), vec!["b", "c"]);
+        assert_eq!(slice_slugs(&all, 2, Some(10)), vec!["c", "d"]);
+        assert!(slice_slugs(&all, 4, None).is_empty());
+        assert!(slice_slugs(&all, 99, Some(5)).is_empty());
     }
 }

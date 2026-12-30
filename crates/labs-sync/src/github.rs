@@ -104,21 +104,75 @@ pub fn gh_api_json_with_input(args: &[&str], input: &str) -> Result<Value, AppEr
     json::parse(&text)
 }
 
-pub fn check_rate_limit(estimated_calls: i64) -> Result<i64, AppError> {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RateLimitStatus {
+    pub remaining: i64,
+    pub limit: i64,
+    pub reset: i64,
+}
+
+pub fn fetch_rate_limit() -> Result<RateLimitStatus, AppError> {
     let val = gh_api_json(&["/rate_limit"])?;
-    let remaining = val
+    let core = val
         .get("resources")
         .and_then(|r| r.get("core"))
-        .and_then(|c| c.get("remaining"))
+        .ok_or_else(|| AppError::runtime("Missing resources.core in /rate_limit."))?;
+    let remaining = core
+        .get("remaining")
         .and_then(Value::as_i64)
         .ok_or_else(|| AppError::runtime("Missing resources.core.remaining in /rate_limit."))?;
-    let required = estimated_calls + RATE_LIMIT_BUFFER;
-    if remaining < required {
+    let limit = core.get("limit").and_then(Value::as_i64).unwrap_or(5000);
+    let reset = core.get("reset").and_then(Value::as_i64).unwrap_or(0);
+    Ok(RateLimitStatus {
+        remaining,
+        limit,
+        reset,
+    })
+}
+
+pub fn compute_reset_wait_secs(now_unix: i64, reset_unix: i64) -> u64 {
+    let delta = reset_unix.saturating_sub(now_unix).max(0) as u64;
+    delta.saturating_add(5).min(3700)
+}
+
+pub fn check_rate_limit(estimated_calls: i64) -> Result<i64, AppError> {
+    let status = ensure_rate_limit_or_wait(estimated_calls, false)?;
+    Ok(status.remaining)
+}
+
+pub fn ensure_rate_limit_or_wait(
+    min_remaining: i64,
+    wait_for_reset: bool,
+) -> Result<RateLimitStatus, AppError> {
+    let status = fetch_rate_limit()?;
+    let required = min_remaining.max(0) + RATE_LIMIT_BUFFER;
+    if status.remaining >= required {
+        return Ok(status);
+    }
+    if !wait_for_reset {
         return Err(AppError::rate_limit(format!(
-            "GitHub API rate-limit reserve not met: remaining={remaining}, required={required}."
+            "GitHub API rate-limit reserve not met: remaining={}, required={required}, reset={}.",
+            status.remaining, status.reset
         )));
     }
-    Ok(remaining)
+    let now_unix = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0);
+    let wait_secs = compute_reset_wait_secs(now_unix, status.reset);
+    eprintln!(
+        "RATE LIMIT: remaining={} < required={required}; sleeping {wait_secs}s until reset={}...",
+        status.remaining, status.reset
+    );
+    thread::sleep(Duration::from_secs(wait_secs));
+    let fresh = fetch_rate_limit()?;
+    if fresh.remaining < required {
+        return Err(AppError::rate_limit(format!(
+            "GitHub API rate-limit reserve still not met after waiting: remaining={}, required={required}, reset={}.",
+            fresh.remaining, fresh.reset
+        )));
+    }
+    Ok(fresh)
 }
 
 #[derive(Debug, Clone)]
@@ -896,4 +950,17 @@ pub fn intake_candidate(
         pinned_sha,
         license_files,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::compute_reset_wait_secs;
+
+    #[test]
+    fn compute_reset_wait_secs_handles_future_past_and_clamp() {
+        assert_eq!(compute_reset_wait_secs(1000, 1120), 125);
+        assert_eq!(compute_reset_wait_secs(1000, 900), 5);
+        assert_eq!(compute_reset_wait_secs(1000, 1000), 5);
+        assert_eq!(compute_reset_wait_secs(1000, 99999), 3700);
+    }
 }
