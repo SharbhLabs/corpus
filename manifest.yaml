@@ -3640,3 +3640,819 @@ entries:
     license_digest_sha256: "602699ec980bf688d8f7916219a6ff4fc548a42cc9a1c4ccfd90332c223d2f0a"
     license_notes: "Apache-2.0"
     status: active
+  - slug: activemq
+    upstream_url: https://github.com/apache/activemq.git
+    default_branch: main
+    pinned_sha: "c8f0f7cc7ef6e9effcd49051c68eadf636f64a4d"
+    license_tier: permissive
+    license_digest_sha256: "426c88383b2e3985ea0dc718619d96de358999dadfcebfa2e9c879d0e01187f3"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: airflow
+    upstream_url: https://github.com/apache/airflow.git
+    default_branch: main
+    pinned_sha: "38cba24fda60741e6eb90bf2bd19eb50d28c63d5"
+    license_tier: permissive
+    license_digest_sha256: "123637f03bee52714c0de890742551a3b3c910853a5e148f153545eaac5441ad"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: apko
+    upstream_url: https://github.com/chainguard-dev/apko.git
+    default_branch: main
+    pinned_sha: "793406f9b60fe1d75d761f2fe5654f46cc3ae2ea"
+    license_tier: permissive
+    license_digest_sha256: "5e8e3e6109dc14fa40c70b1441b80c1bc2008524603d4a1290a84ee476a289d4"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: arrow
+    upstream_url: https://github.com/apache/arrow.git
+    default_branch: main
+    pinned_sha: "a337e219134043561658c4a8e2ced3ed630dff78"
+    license_tier: permissive
+    license_digest_sha256: "eac56f495254cd8a6169ab277d11cb826920225d514541c7d0b6696583cfbf77"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: asdf
+    upstream_url: https://github.com/asdf-vm/asdf.git
+    default_branch: master
+    pinned_sha: "7f52afe1429063e3c94ef40b89530405d7f2e36b"
+    license_tier: permissive
+    license_digest_sha256: "7ca2d0ccc04664820337efa7a7f716d9518b76dcb742ef7707294453095e1a71"
+    license_notes: "Open-source, MIT"
+    status: active
+  - slug: atlas-community
+    upstream_url: https://github.com/ariga/atlas.git
+    default_branch: master
+    pinned_sha: "ac90f89ccf78be195cc9b9116ff0d6c61b2b3bd5"
+    license_tier: permissive
+    license_digest_sha256: "b87348fcfb66152ecd27aa80a14104e804157e59c61abd0d242578b017e9a958"
+    license_notes: "Source/Community Apache-2.0; default prebuilt binaries = Ari"
+    status: active
+  - slug: beam
+    upstream_url: https://github.com/apache/beam.git
+    default_branch: master
+    pinned_sha: "0bcef6a77bd5f9e17042ba8fb47d65b3cf05b327"
+    license_tier: permissive
+    license_digest_sha256: "69ab6029984b2b49c8c6ae12234ab1511d0f93c7705c06270394f4e192a426c3"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: bentoml
+    upstream_url: https://github.com/bentoml/BentoML.git
+    default_branch: main
+    pinned_sha: "adb91c7c8169b00ee04c1f0a804afebe0c845cfd"
+    license_tier: permissive
+    license_digest_sha256: "a3cccd7aa0309a4a43c66afe7716a840c8db4d83413a991725c7c76666e26606"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: casbin
+    upstream_url: https://github.com/apache/casbin.git
+    default_branch: master
+    pinned_sha: "a357acb2b90c28092a797ab776247e6148b7a19d"
+    license_tier: permissive
+    license_digest_sha256: "c994c7f9d71ef54bdd6b04ba432fbcf0e031354cb5cfdc382e11683ff4203513"
+    license_notes: "Open-source, Apache-2.0 (ASF Incubating)"
+    status: active
+  - slug: cassandra
+    upstream_url: https://github.com/apache/cassandra.git
+    default_branch: trunk
+    pinned_sha: "afbf83d68d22b5106082adc076b26606aa33b58d"
+    license_tier: permissive
+    license_digest_sha256: "12a6cb7928866b7bec02c7a946c6a449560031affa742c3d87397e128060ade2"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: celery
+    upstream_url: https://github.com/celery/celery.git
+    default_branch: main
+    pinned_sha: "a81ddb86eb84ee395cc776ee18caa4b226ffcfc5"
+    license_tier: permissive
+    license_digest_sha256: "eaf3c68f4ee3f006603211acaf8e7ddb57846f8050bb220113859b0fbb33fde4"
+    license_notes: "Open-source, BSD-3-Clause"
+    status: active
+  - slug: chroma
+    upstream_url: https://github.com/chroma-core/chroma.git
+    default_branch: main
+    pinned_sha: "de23e66316caa9edbc571427c9d9e617a8abf458"
+    license_tier: permissive
+    license_digest_sha256: "d7c7745b28558d5605c748a1b294b2612ac9ec1b7f7ef48f60104a02f4b00a1a"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: clearml
+    upstream_url: https://github.com/clearml/clearml.git
+    default_branch: master
+    pinned_sha: "84504c3463a98aa01220c83ba4d8f1a8406ed73b"
+    license_tier: permissive
+    license_digest_sha256: "e7a9e72219fe49b108dfcfcba540d4a989f3f2e978698f5e93ea45ae48368733"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: cloudnative-pg
+    upstream_url: https://github.com/cloudnative-pg/cloudnative-pg.git
+    default_branch: main
+    pinned_sha: "2a11e517e49d608d1ce8c07e34deef5990086b9e"
+    license_tier: permissive
+    license_digest_sha256: "532584fd6cbf0a1ec34809fc7a7e1bee313c72f32d2321e14a07148ce46ceb22"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: couchdb
+    upstream_url: https://github.com/apache/couchdb.git
+    default_branch: main
+    pinned_sha: "bdbcec44cf9ad4266b19648fd357989473fa8d3a"
+    license_tier: permissive
+    license_digest_sha256: "7e2f622ce00e728ffbf0fc2a6f29559ad2fcd16db0aedfb4964e2629e5b6f821"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: dask
+    upstream_url: https://github.com/dask/dask.git
+    default_branch: main
+    pinned_sha: "c513d21c964594bf0e0bb0fbe6e9ecc3ac71fba4"
+    license_tier: permissive
+    license_digest_sha256: "1fc5014ae742c32e29f18aa7747789f61acf68af1331b54de7f959f016f113ea"
+    license_notes: "Open-source, BSD-3-Clause"
+    status: active
+  - slug: datafusion
+    upstream_url: https://github.com/apache/datafusion.git
+    default_branch: main
+    pinned_sha: "f54ba460a5b78f4589ca25f99f68c07bc399f1ad"
+    license_tier: permissive
+    license_digest_sha256: "2ba43dbc0269e72d947e33f630b16e89f5dd10a8adc22abdde7450c7658f98ed"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: datahub
+    upstream_url: https://github.com/datahub-project/datahub.git
+    default_branch: master
+    pinned_sha: "957abb795c367d12d3ddf91f2a1a57c8278e4a0e"
+    license_tier: permissive
+    license_digest_sha256: "7ec1be24305f848f85c58da3c95b3ca8963658380a4b3e2c62c5e077a33c07b1"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: dbhub
+    upstream_url: https://github.com/bytebase/dbhub.git
+    default_branch: main
+    pinned_sha: "20e7b5e96017cce56d26cc52960fd66480da984b"
+    license_tier: permissive
+    license_digest_sha256: "cd289886ef233d1a81840873834ce510469b91448e83662f13d24a13157a6cf9"
+    license_notes: "MIT"
+    status: active
+  - slug: dbt-oss
+    upstream_url: https://github.com/dbt-labs/dbt.git
+    default_branch: main
+    pinned_sha: "b0c589603a98a6966d301aa50fc751b074e0938a"
+    license_tier: permissive
+    license_digest_sha256: "612139add1b4292b43b261f31718fc8d8e0182730794a5dd0aafcbd1ecfb79e1"
+    license_notes: "dbt OSS Apache-2.0; dbt-mcp Apache-2.0 (verified)"
+    status: active
+  - slug: debezium
+    upstream_url: https://github.com/debezium/debezium.git
+    default_branch: main
+    pinned_sha: "bf7718a82ff2c3373f354ba7f218dd0cdfd0343e"
+    license_tier: permissive
+    license_digest_sha256: "56efa34766121af6edd72b33a4b139a295473dcc0b0cda1647ad6ee109fc5bd1"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: devbox
+    upstream_url: https://github.com/jetify-com/devbox.git
+    default_branch: main
+    pinned_sha: "21031a04d42685e9b8c772bac7aabcf6276e9f5f"
+    license_tier: permissive
+    license_digest_sha256: "233fc2403b06c4a29c338025b816ac10d85a8aaaf7a1e1dd93652f1940ade7e6"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: devenv
+    upstream_url: https://github.com/cachix/devenv.git
+    default_branch: main
+    pinned_sha: "ab309ab888fadaf674f89aab418740a11a2b6123"
+    license_tier: permissive
+    license_digest_sha256: "602699ec980bf688d8f7916219a6ff4fc548a42cc9a1c4ccfd90332c223d2f0a"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: dgraph
+    upstream_url: https://github.com/dgraph-io/dgraph.git
+    default_branch: main
+    pinned_sha: "6c1f2b642395c6a7d61ac98668fa8d8585c33b55"
+    license_tier: permissive
+    license_digest_sha256: "78017bb725781f6c89fa9aa5906e0ce401ea3048661cd160d685b494b2eb407f"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: dolt-doltgresql
+    upstream_url: https://github.com/dolthub/dolt.git
+    default_branch: main
+    pinned_sha: "091a6ecaf3b587460878e17b5c9e24a579e0334d"
+    license_tier: permissive
+    license_digest_sha256: "3914afab784c0b213becce2567786c6ebdaae035f30e418f6c2c83122ff51813"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: druid
+    upstream_url: https://github.com/apache/druid.git
+    default_branch: master
+    pinned_sha: "189bf838665e2932205ce042228b8727982b3c75"
+    license_tier: permissive
+    license_digest_sha256: "2f1d01379d7cf6dcd87e82c2bc91580715b5b5126193cc0d59500c157fc008e2"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: dvc
+    upstream_url: https://github.com/treeverse/dvc.git
+    default_branch: main
+    pinned_sha: "27b2d7fcd9c5b47ef2ff93abebb59ac81fb93f72"
+    license_tier: permissive
+    license_digest_sha256: "b14bbc8bec804cae0661ac99660bfd907ca4ebe9a4ea2244bd9f7a55be3fadae"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: evidence
+    upstream_url: https://github.com/evidence-dev/evidence.git
+    default_branch: main
+    pinned_sha: "7eec6692aca269edca980c53b83e53427f4b3f3f"
+    license_tier: permissive
+    license_digest_sha256: "13647866508d403b841afec2618486fc2cc6289df49101134d92fd264f4f3bf6"
+    license_notes: "Open-source, MIT"
+    status: active
+  - slug: feast
+    upstream_url: https://github.com/feast-dev/feast.git
+    default_branch: master
+    pinned_sha: "75334f28df3e7ec4732e1909fed20d2a69ec4b1c"
+    license_tier: permissive
+    license_digest_sha256: "39137f9c7ce38d9f0842fe0b2c19c541f57a3cf4b2eac3b24612ec1bce6e396a"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: flagd
+    upstream_url: https://github.com/open-feature/flagd.git
+    default_branch: main
+    pinned_sha: "bce8a60faec800a8e8c569f05a4c6561297abfbb"
+    license_tier: permissive
+    license_digest_sha256: "36263df2e98089df2c2cef1d77d8006d6be8a833bd81c46a9c663db58a93360f"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: flink
+    upstream_url: https://github.com/apache/flink.git
+    default_branch: master
+    pinned_sha: "99c22897df8667092dbc8a2f3d45592c6ed87c69"
+    license_tier: permissive
+    license_digest_sha256: "010adf4fac53576cb4102084a0ed304be34f4471acc165c5f5f50103082b9aed"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: flyte
+    upstream_url: https://github.com/flyteorg/flyte.git
+    default_branch: main
+    pinned_sha: "4a7f476ad8d2fbf8605cb26b744f72d2b3024af3"
+    license_tier: permissive
+    license_digest_sha256: "359bcbe2bd62a3bc6edd7ef2f2b30caa0bf69c730a4342c3394c80e6eb2ce1be"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: foundationdb
+    upstream_url: https://github.com/apple/foundationdb.git
+    default_branch: main
+    pinned_sha: "189ad2c863800f7e79d7a73c18b9fa3170b9e016"
+    license_tier: permissive
+    license_digest_sha256: "c0f2fae0db50ac865d10b4923766e1fd3558b207fb2f9cde8034b4ea832c6860"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: fulcio
+    upstream_url: https://github.com/sigstore/fulcio.git
+    default_branch: main
+    pinned_sha: "e594bbfaf3a271bff3dbad17f5b877c7f5bf1bb0"
+    license_tier: permissive
+    license_digest_sha256: "602699ec980bf688d8f7916219a6ff4fc548a42cc9a1c4ccfd90332c223d2f0a"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: great-expectations
+    upstream_url: https://github.com/fivetran/great_expectations.git
+    default_branch: develop
+    pinned_sha: "8af0e83b93a538f6a7e6438efdaa892ad2fb4f00"
+    license_tier: permissive
+    license_digest_sha256: "a7771be5573d0d8700b12f8e468040a90540f0e5ae1ee2de20dfd47432f4f7d5"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: gvisor
+    upstream_url: https://github.com/gvisor/gvisor.git
+    default_branch: master
+    pinned_sha: "842241f20781112e2f73a58c350e7791514ff33e"
+    license_tier: permissive
+    license_digest_sha256: "220fca8f37ba9ef0031a0aa2e509f60e75c14edd3e78b2a57aa6c7a1f12601e9"
+    license_notes: "Open-source, Apache-2.0 (formerly google/gvisor)"
+    status: active
+  - slug: hudi
+    upstream_url: https://github.com/apache/hudi.git
+    default_branch: master
+    pinned_sha: "95d3131e7b6b3cebc6be2619301ddfbdf36a41a9"
+    license_tier: permissive
+    license_digest_sha256: "7f264f80b94b54b3f1208d24245f8ea535f530ebc3afe463f215a5831e6beeaf"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: hydra
+    upstream_url: https://github.com/ory/hydra.git
+    default_branch: master
+    pinned_sha: "4174065ffb052799890f7480f5360a877a67ffc1"
+    license_tier: permissive
+    license_digest_sha256: "7086a10699ec62aaffd1cd1a2e20d271aa5fbd9814da9bfa2275c9797784efac"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: hyperdx
+    upstream_url: https://github.com/ClickHouse/ClickStack.git
+    default_branch: main
+    pinned_sha: "c1bc487e1b6fd1b479f8c1697456a2310bb5e7ad"
+    license_tier: permissive
+    license_digest_sha256: "ac2b0c27bbd17cf90320e0799ec588cc7d67aaac75893bb7ca3310dd7e0e43f3"
+    license_notes: "Open-source, MIT"
+    status: active
+  - slug: iceberg
+    upstream_url: https://github.com/apache/iceberg.git
+    default_branch: main
+    pinned_sha: "f8de3b7e588339a63d2bd89cd544ffad7c3a1d22"
+    license_tier: permissive
+    license_digest_sha256: "46907157e09867cc42f36ed0ddc21e8bde05de4dbc877a5624545b686d6c7939"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: influxdb
+    upstream_url: https://github.com/influxdata/influxdb.git
+    default_branch: main
+    pinned_sha: "185688a5a813016c0d26ec10abbad2ca770670ed"
+    license_tier: permissive
+    license_digest_sha256: "ca3c76d4bfc11e045c1a31db5f86e4f94e1b36d9f6abaa4bb8d130a10a7266e4"
+    license_notes: "Open-source, Apache-2.0 (dual MIT / Apache-2.0)"
+    status: active
+  - slug: kafka
+    upstream_url: https://github.com/apache/kafka.git
+    default_branch: trunk
+    pinned_sha: "6659b0de50e497f2affd60bf4ae611cd34f31fa6"
+    license_tier: permissive
+    license_digest_sha256: "a23548db31c041557f8da83fce665b6e36162c8f39946831edcdfae41826b522"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: kata-containers
+    upstream_url: https://github.com/kata-containers/kata-containers.git
+    default_branch: main
+    pinned_sha: "2f70ef57a6567da38716411b0f7e74fb045cf2ab"
+    license_tier: permissive
+    license_digest_sha256: "602699ec980bf688d8f7916219a6ff4fc548a42cc9a1c4ccfd90332c223d2f0a"
+    license_notes: "Open-source, Apache-2.0 (Rust microVM runtime)"
+    status: active
+  - slug: kestra
+    upstream_url: https://github.com/kestra-io/kestra.git
+    default_branch: develop
+    pinned_sha: "9b9e891281cefbc2b14457fb73f85ed44845e213"
+    license_tier: permissive
+    license_digest_sha256: "c127bca122747e063a588674a586dd588d9bf2ccb1cf9cb3c524edf10f4ab1c4"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: keto
+    upstream_url: https://github.com/ory/keto.git
+    default_branch: master
+    pinned_sha: "f50b4892b31d01d736720c7ec358db9a1bd3e724"
+    license_tier: permissive
+    license_digest_sha256: "6c9558d764e850635cba42fcfb97c374e4980db871715fd6fcd1d52919418c43"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: ko
+    upstream_url: https://github.com/ko-build/ko.git
+    default_branch: main
+    pinned_sha: "f4568e4a479a8ce04dc341fedbae87812c4d097d"
+    license_tier: permissive
+    license_digest_sha256: "b87348fcfb66152ecd27aa80a14104e804157e59c61abd0d242578b017e9a958"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: kratos
+    upstream_url: https://github.com/ory/kratos.git
+    default_branch: master
+    pinned_sha: "b86338da04a040247a07f46100a86dcfb3875909"
+    license_tier: permissive
+    license_digest_sha256: "04c55bf1feab5eabcfcf61a78966922cd177a74749d132721c150cfcd353cdc4"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: kserve
+    upstream_url: https://github.com/kserve/kserve.git
+    default_branch: master
+    pinned_sha: "77257b9194dbb7d6d3e2acb26c43cea77405f8d6"
+    license_tier: permissive
+    license_digest_sha256: "602699ec980bf688d8f7916219a6ff4fc548a42cc9a1c4ccfd90332c223d2f0a"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: kuma
+    upstream_url: https://github.com/kumahq/kuma.git
+    default_branch: master
+    pinned_sha: "2af6f363980af633c36df4048bac0b598b07f299"
+    license_tier: permissive
+    license_digest_sha256: "1fd80d5a0d67f4d246849432303351511cf5f267d7238f40864075db5dfbb683"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: lancedb
+    upstream_url: https://github.com/lancedb/lancedb.git
+    default_branch: main
+    pinned_sha: "84dc38de480d27e24f4ea5e3ace29a6aeea94657"
+    license_tier: permissive
+    license_digest_sha256: "f1b5c7d7f42bc2ca4e5b25fc1f4de7342fdd57135dabdb75b84cff2a068221d7"
+    license_notes: "Open-source, Apache-2.0 (embedded OSS)"
+    status: active
+  - slug: libsql
+    upstream_url: https://github.com/tursodatabase/libsql.git
+    default_branch: main
+    pinned_sha: "59653a7ca6ac17b2ee41db475868f21769a06549"
+    license_tier: permissive
+    license_digest_sha256: "2ccbfc6bbfb9a3a941e0bcfe49c6e1167b8ed82a3c0e0ad721476b7632e59895"
+    license_notes: "Open-source, MIT"
+    status: active
+  - slug: lucene
+    upstream_url: https://github.com/apache/lucene.git
+    default_branch: main
+    pinned_sha: "53a5352d440f71f20925b885b563e379e03586c6"
+    license_tier: permissive
+    license_digest_sha256: "688104c1c986ef649389f2e0ea226feb4944b41cc9e497ae43e78d73ce4ef40e"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: mage
+    upstream_url: https://github.com/mage-ai/mage-ai.git
+    default_branch: master
+    pinned_sha: "b60e69d3ab458802ec177511c70c0a961516970e"
+    license_tier: permissive
+    license_digest_sha256: "e1e7e26afe8acd727f7102d8c5fdd09b63748fdcb9a615a4b8881e95af3e74a1"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: melange
+    upstream_url: https://github.com/chainguard-dev/melange.git
+    default_branch: main
+    pinned_sha: "edd0a22b4882be08f8e865f31c89e889193310ff"
+    license_tier: permissive
+    license_digest_sha256: "eacb92e0a64dbe89c9a3d515be02a575f275d662878e53d62ed8e7388fffb217"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: meltano
+    upstream_url: https://github.com/meltano/meltano.git
+    default_branch: main
+    pinned_sha: "b769f8615ddc1b295a7c9a4df948c73c046ec3d6"
+    license_tier: permissive
+    license_digest_sha256: "e0cb2cbe04bb96b04682ff44dfd90e2de3233bcdea6e9bf274511f8c5736b1ba"
+    license_notes: "Open-source, MIT"
+    status: active
+  - slug: metaflow
+    upstream_url: https://github.com/Netflix/metaflow.git
+    default_branch: master
+    pinned_sha: "e00d81e3bbdab78da7b289f37f680d1ea8a960b8"
+    license_tier: permissive
+    license_digest_sha256: "7edb5b8c663921fdd85a94fc9c67435b61d7dbc6569ed82adc7424ecc50e793c"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: milvus
+    upstream_url: https://github.com/milvus-io/milvus.git
+    default_branch: master
+    pinned_sha: "1f69039257c918b9f384525fea0ed43f88c9e8f2"
+    license_tier: permissive
+    license_digest_sha256: "6cdf17dd614bc2cf180cb2d2274c8ff7dfab5c18f477c235f423a8f58dde07f0"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: mosquitto
+    upstream_url: https://github.com/eclipse-mosquitto/mosquitto.git
+    default_branch: master
+    pinned_sha: "bc585281971cd97e7830655b57c2af93c8de4a03"
+    license_tier: permissive
+    license_digest_sha256: "c7663a12e7bab2364bd7691cae46a102ab92520e6c8333fe7590ca072b240876"
+    license_notes: "Dual: EPL-2.0 OR BSD-3-Clause (elected)"
+    status: active
+  - slug: nebula
+    upstream_url: https://github.com/slackhq/nebula.git
+    default_branch: master
+    pinned_sha: "928dc0c99a5627e447f8eac540ed6217a7c4da06"
+    license_tier: permissive
+    license_digest_sha256: "c9f74b50c192515528f30887cb217c0ce1f75d4e86ba8d549be221ab67dd78fd"
+    license_notes: "Open-source, MIT"
+    status: active
+  - slug: neon
+    upstream_url: https://github.com/neondatabase/neon.git
+    default_branch: main
+    pinned_sha: "fa504217c61bbcaf5c512d75830564541f917f8f"
+    license_tier: permissive
+    license_digest_sha256: "0cc3031338d4cc7c2ec9ca20ccb607b71dc07dc76d8799e7f385d4ce10e2eed9"
+    license_notes: "neon Apache-2.0; MCP MIT (Databricks acq. May 2025; managed"
+    status: active
+  - slug: nifi
+    upstream_url: https://github.com/apache/nifi.git
+    default_branch: main
+    pinned_sha: "a9e6ed4e0f9fba094b3f65dc5d433470c55c3ad6"
+    license_tier: permissive
+    license_digest_sha256: "da8152dd7ba5a5ea23a7aa883ceec00250ca6a21f31fe5566d688f3f0045703c"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: oathkeeper
+    upstream_url: https://github.com/ory/oathkeeper.git
+    default_branch: master
+    pinned_sha: "ab46001dc7d772710066c544aeb4e1a4f78e5f6f"
+    license_tier: permissive
+    license_digest_sha256: "04c55bf1feab5eabcfcf61a78966922cd177a74749d132721c150cfcd353cdc4"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: openfga
+    upstream_url: https://github.com/openfga/openfga.git
+    default_branch: main
+    pinned_sha: "aba82634ceb31e8bde33b9a07c4f176b37290e7d"
+    license_tier: permissive
+    license_digest_sha256: "1977e72d5e5fc8ef846a3fdc4568c531d9e38b6171139a2e5f40f9afecf382e3"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: openmetadata
+    upstream_url: https://github.com/open-metadata/OpenMetadata.git
+    default_branch: main
+    pinned_sha: "c7446672db8639dad49c1bb8a5799eea5ca5694b"
+    license_tier: permissive
+    license_digest_sha256: "bcf422062dc5bddeb151fc3086585ef7275563fa9f51a5d7d3cfa59e275c2a55"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: opensearch
+    upstream_url: https://github.com/opensearch-project/OpenSearch.git
+    default_branch: main
+    pinned_sha: "02a625d69d9f52602669ecd5df374f0fccfb5ba2"
+    license_tier: permissive
+    license_digest_sha256: "795afc28e0d4747d2902ac96d3ab4f6f784fbc0f3c0a3e20eac44a9dce2a1362"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: pack
+    upstream_url: https://github.com/buildpacks/pack.git
+    default_branch: main
+    pinned_sha: "de7494632b8193e29f23e00fe1ff43d253aa8061"
+    license_tier: permissive
+    license_digest_sha256: "a05cb6e1ba8ab0e284de6b617de3ef57371d10f2d685bae7e58fd7ef2c7c7932"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: pants
+    upstream_url: https://github.com/pantsbuild/pants.git
+    default_branch: main
+    pinned_sha: "a8e32526ce3262c0a274f726428e9c53242ea640"
+    license_tier: permissive
+    license_digest_sha256: "f92286a951a918961762c88d7ad8fb02dd43cb53095ff224adf776bfddc15ce1"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: pglite
+    upstream_url: https://github.com/electric-sql/pglite.git
+    default_branch: main
+    pinned_sha: "4ec58971c51c33df9a379e6cbc9c090ae30e90e6"
+    license_tier: permissive
+    license_digest_sha256: "f7806fa4af1c69efc372e6809545850125a1ce65df4ae548473ba2d5cb9cf937"
+    license_notes: "Open-source, Apache-2.0 (Postgres under POSTGRES-LICENSE)"
+    status: active
+  - slug: pinot
+    upstream_url: https://github.com/apache/pinot.git
+    default_branch: master
+    pinned_sha: "167b8612b13abc55fd8624b611ac7e5ce6fc19ab"
+    license_tier: permissive
+    license_digest_sha256: "e69788814d11c1295ed2e3229e70752f3f33e8246292dbff6957f4470a489abe"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: pixi
+    upstream_url: https://github.com/prefix-dev/pixi.git
+    default_branch: main
+    pinned_sha: "369180896dd18bac22a7ab4cab9bb3ba32af885c"
+    license_tier: permissive
+    license_digest_sha256: "a95f025cceba9ec00e3cdcd99bfba3b1799bc4ac5a45190e5bd4e7682cc604d2"
+    license_notes: "Open-source, BSD-3-Clause"
+    status: active
+  - slug: polars
+    upstream_url: https://github.com/pola-rs/polars.git
+    default_branch: main
+    pinned_sha: "0a14e57302f45de390c13f4274a73ae957ce2f88"
+    license_tier: permissive
+    license_digest_sha256: "0d08b0719e434907ecc36992bd8089756da5c99ae849f9e811ae21784fef85e2"
+    license_notes: "Open-source, MIT"
+    status: active
+  - slug: proto
+    upstream_url: https://github.com/titon/proto.git
+    default_branch: master
+    pinned_sha: "fdc82a46a73389709b617aeb6f5183cbe0a318c4"
+    license_tier: permissive
+    license_digest_sha256: "3f007a6b5a2f04cfbe69e4498a2ad445a6f223ef5d7a64bfb57f7960f95e889d"
+    license_notes: "Open-source, MIT"
+    status: active
+  - slug: pulsar
+    upstream_url: https://github.com/apache/pulsar.git
+    default_branch: master
+    pinned_sha: "c61090bbde11ddd191365ab4ef28e8d674f8a456"
+    license_tier: permissive
+    license_digest_sha256: "67c0d8a94cd016b04a0e65e76848c52003b04de22e8ac19b00ba41e91a3da2e8"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: qdrant
+    upstream_url: https://github.com/qdrant/qdrant.git
+    default_branch: master
+    pinned_sha: "59dc45d1027ff33546093a6448b28a53d719544b"
+    license_tier: permissive
+    license_digest_sha256: "fbe859d94a29c01abcd25ee3125e7ca8b8904c7cfcfd555c88c7e2f3206ff22f"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: questdb
+    upstream_url: https://github.com/questdb/questdb.git
+    default_branch: master
+    pinned_sha: "2940a1053959fac820e2d97a2516794a9179af57"
+    license_tier: permissive
+    license_digest_sha256: "586578b8f66ba34c01977321732b4880ccd0e335c36c61e4fbc94c9927d38579"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: rabbitmq
+    upstream_url: https://github.com/rabbitmq/rabbitmq-server.git
+    default_branch: main
+    pinned_sha: "f32540eaec239e5475466acf7b753e8050d47b93"
+    license_tier: copyleft
+    license_digest_sha256: "57c2c7de2318bc4b65bbe0cf46a10cfcc210b0a56147222bc2e61cb38d952b57"
+    license_notes: "Open-source copyleft, MPL-2.0 (external server only)"
+    status: active
+  - slug: ray
+    upstream_url: https://github.com/ray-project/ray.git
+    default_branch: master
+    pinned_sha: "81b15752d806b82afeb994e14b750aff350af7e8"
+    license_tier: permissive
+    license_digest_sha256: "1024dc4661bdea32e58e2acfde06dc704a6869eedcb2c66709fa97d6d96f7189"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: redash
+    upstream_url: https://github.com/getredash/redash.git
+    default_branch: master
+    pinned_sha: "9c5f14bc6e26cef3501cda26c6b21095d16ab72d"
+    license_tier: permissive
+    license_digest_sha256: "6af2f0704c67cd1a3c4879baea998a851289e469bd5068787d5c58acd2a7076b"
+    license_notes: "Open-source, BSD-2-Clause"
+    status: active
+  - slug: rekor
+    upstream_url: https://github.com/sigstore/rekor.git
+    default_branch: main
+    pinned_sha: "aee3d3ce520dfdebadbc397550ffc88a28370c46"
+    license_tier: permissive
+    license_digest_sha256: "449a36fa7f98017325f4bffe88c0b5c9b2ad70bae7907b19b4be78666dd943c0"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: risingwave
+    upstream_url: https://github.com/risingwavelabs/risingwave.git
+    default_branch: main
+    pinned_sha: "47a3d6fe88f941da28aa9c073424882a4d9ddf7e"
+    license_tier: permissive
+    license_digest_sha256: "0e74c9e5d0617f367cf357062c9d14b56cfea946a1710693d19d4c191a5172de"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: rustfs
+    upstream_url: https://github.com/rustfs/rustfs.git
+    default_branch: main
+    pinned_sha: "fd631e8fd7a960fed181e082fc674600adedb15f"
+    license_tier: permissive
+    license_digest_sha256: "717d8ec036535ee1ad5d22bf595f36648d22ed1ff700f7098f81e681e333364f"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: scorecard
+    upstream_url: https://github.com/ossf/scorecard.git
+    default_branch: main
+    pinned_sha: "3db5a7e5ca1fd8401e395d7c89322b3ae8fc0b47"
+    license_tier: permissive
+    license_digest_sha256: "0cf1dfc0c7e8f364032549a465ab7ada570a332e8fd5d037e4473469043686d3"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: cube
+    upstream_url: https://github.com/cube-js/cube.git
+    default_branch: master
+    pinned_sha: "978cf7c34204b9c542bb3e806d95d16a0c0564d2"
+    license_tier: permissive
+    license_digest_sha256: "a680dc76c1db0e03d58fa9786dc76f56cf3df3e611da9f2e7a9c1526a57dfa1b"
+    license_notes: "Open-source, Apache-2.0 / MIT"
+    status: active
+  - slug: solr
+    upstream_url: https://github.com/apache/solr.git
+    default_branch: main
+    pinned_sha: "c6070e442ce41c8444c712aec85d5b2bb5703b07"
+    license_tier: permissive
+    license_digest_sha256: "d42b867b544ea4256b064d5a225decd6e63c91e0a30c1abee2918c4e135023e2"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: spark
+    upstream_url: https://github.com/apache/spark.git
+    default_branch: master
+    pinned_sha: "8e698b66b786f16764e5b6a2b55f0ec8821a2194"
+    license_tier: permissive
+    license_digest_sha256: "9cbaa975f699c8ae121a16820d860a75aabdc3f0ccbf9b08b19d7dddd86eb37f"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: spicedb
+    upstream_url: https://github.com/authzed/spicedb.git
+    default_branch: main
+    pinned_sha: "66f8a10e4a56b7a85c7ede764a61b015c7f5bc2a"
+    license_tier: permissive
+    license_digest_sha256: "884641111ee9ba21795049d3263a586d2042db0179397cff320258c0ebb8389f"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: starrocks
+    upstream_url: https://github.com/StarRocks/starrocks.git
+    default_branch: main
+    pinned_sha: "d8b53eef1a5037ac126b03238918e5b28179e9b2"
+    license_tier: permissive
+    license_digest_sha256: "1ad16aee7d97d2fd45290aa888419bddc1c9205e93ffb35f96c71bce9144ceb0"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: strimzi
+    upstream_url: https://github.com/strimzi/strimzi-kafka-operator.git
+    default_branch: main
+    pinned_sha: "f997598671e8ac2ec0194d45d153175650b1a92a"
+    license_tier: permissive
+    license_digest_sha256: "d81b5bf45a44fa9e5954862acad064b1b3189130b9bc465e989ddeabfd8c6459"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: supabase-mcp
+    upstream_url: https://github.com/supabase/mcp.git
+    default_branch: main
+    pinned_sha: "f3e9cf1d11165998acdf5bc9b54a62ea2008cbd1"
+    license_tier: permissive
+    license_digest_sha256: "203182227e91df524ec26fad3612e6c53e3d2ab51560b263e7b1ab056f5153ec"
+    license_notes: "Apache-2.0 (Cloud SaaS separate)"
+    status: active
+  - slug: superset
+    upstream_url: https://github.com/apache/superset.git
+    default_branch: master
+    pinned_sha: "f8f141707be9de4ae80efc05bc61368a99d46eaa"
+    license_tier: permissive
+    license_digest_sha256: "14caa9bbaf629197dd65d183a1c77247b21d845abec78c0cd845e7a53ba72da8"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: tailscale
+    upstream_url: https://github.com/tailscale/tailscale.git
+    default_branch: main
+    pinned_sha: "b3c6c81757947c70eb17104a2c5403dfbf3580a5"
+    license_tier: permissive
+    license_digest_sha256: "158199c072b96b26cf3cce7159173f09c6e2600cd9a06b9be8f4b426e4f426ae"
+    license_notes: "Open-source client, BSD-3-Clause (SaaS control)"
+    status: active
+  - slug: tidb
+    upstream_url: https://github.com/pingcap/tidb.git
+    default_branch: master
+    pinned_sha: "06b0dc9945d69ea246a392464039e88144f9b6d2"
+    license_tier: permissive
+    license_digest_sha256: "e9f86699b1d43953a3d9afb93f7c5fc09bede6d53de62470ebe7cf18f886c581"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: tikv
+    upstream_url: https://github.com/tikv/tikv.git
+    default_branch: master
+    pinned_sha: "53f21a71e3d81a098c910da18b84b6e928ae07fb"
+    license_tier: permissive
+    license_digest_sha256: "7ba7113fcc68dd5b621834b8827f56795e9ac20b7d5c01590ae7782c279c7369"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: trino
+    upstream_url: https://github.com/trinodb/trino.git
+    default_branch: master
+    pinned_sha: "00b373cafa81ab8b81c8325f48b37db059c8e10c"
+    license_tier: permissive
+    license_digest_sha256: "eb0ae33b567c3a57688ca804b3302cd9564fd0ff0310d4117bf4533aa46cc865"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: triton
+    upstream_url: https://github.com/triton-inference-server/server.git
+    default_branch: main
+    pinned_sha: "96069df7d0bb155233858923ec20de1ec9d29bf8"
+    license_tier: permissive
+    license_digest_sha256: "337dc22708b42749ddca3edaee4c87d947114df9dc042165d04ed1ae55c00a2e"
+    license_notes: "Open-source code, BSD-3-Clause (NGC EULA separate)"
+    status: active
+  - slug: turso
+    upstream_url: https://github.com/tursodatabase/turso.git
+    default_branch: main
+    pinned_sha: "fc19bd910bacd9bdc7b2659ba1092e530f2015eb"
+    license_tier: permissive
+    license_digest_sha256: "bd852d5cb348821fdf6cd5a0148e7d98dbaeea8e3c291df72c54b57a0faedbcb"
+    license_notes: "Open-source, MIT"
+    status: active
+  - slug: valkey
+    upstream_url: https://github.com/valkey-io/valkey.git
+    default_branch: unstable
+    pinned_sha: "9987e2bd6ee2ffa4283f68f968e117a78406ce93"
+    license_tier: permissive
+    license_digest_sha256: "1f8fe06357f35d4b050f4f193c50d15fc9617c704b1e601678c7a09ab87cf1c8"
+    license_notes: "Open-source, BSD-3-Clause"
+    status: active
+  - slug: vespa
+    upstream_url: https://github.com/vespa-engine/vespa.git
+    default_branch: master
+    pinned_sha: "6924729619fdaa2239d0bf5429be670f00a108d8"
+    license_tier: permissive
+    license_digest_sha256: "9349f92c5a273f6f6779fa460db446da1736ff300e43afff18e0fb90c4e6491a"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: vitess
+    upstream_url: https://github.com/vitessio/vitess.git
+    default_branch: main
+    pinned_sha: "8ced7ad43ca4e6ba4dfe0d5167cbc1bb3fec1ba5"
+    license_tier: permissive
+    license_digest_sha256: "c0c63e177a74fc73a4e105702b9769b1e07ddfb7f59ee50ebba0c35e3b2e338a"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: wrenai
+    upstream_url: https://github.com/Canner/WrenAI.git
+    default_branch: main
+    pinned_sha: "d07d3a9301252685ae3c5eeddf837841e2017093"
+    license_tier: copyleft
+    license_digest_sha256: "dbfc3f29d70fd28d9d63d08662ad81d04274d0a5477d5e93283fce9bb1e7aec0"
+    license_notes: "core//sdk//skills/ Apache-2.0; docs/ CC-BY-4.0; root carries"
+    status: active
+  - slug: zenml
+    upstream_url: https://github.com/zenml-io/zenml.git
+    default_branch: main
+    pinned_sha: "f5c887998de2b426c875f6d47d70e18a084c76b4"
+    license_tier: permissive
+    license_digest_sha256: "3d36cbe6e2aaaad07595f702fd3a1e8e96b1e17bfdebe6871112aa922622bbc2"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
+  - slug: zookeeper
+    upstream_url: https://github.com/apache/zookeeper.git
+    default_branch: master
+    pinned_sha: "2af572864349715886bac92d494926ca53c71335"
+    license_tier: permissive
+    license_digest_sha256: "ea2d6b181b1f394b7e409a7ae0746c737bb4e2ef6016e49d6ffb7563e8afd770"
+    license_notes: "Open-source, Apache-2.0"
+    status: active
