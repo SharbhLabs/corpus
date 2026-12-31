@@ -7312,3 +7312,83 @@ entries:
     license_digest_sha256: "56ea3fa96e884fe2b16d0056f5c80605fbfcceefe7e0cab661a4eda02dade2ed"
     license_notes: "Open-source, Apache-2.0 (Pure-Rust L4 HBONE mTLS node proxy"
     status: active
+  - slug: cargo-chef
+    upstream_url: https://github.com/LukeMathWalker/cargo-chef.git
+    default_branch: main
+    pinned_sha: "7acf1daaf01fe7770f8350fd1ce879522ee9de19"
+    license_tier: permissive
+    license_digest_sha256: "8113803ac32aed4435cdabb51b481193b3195835954c05eff40840018ceec6f9"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-hack
+    upstream_url: https://github.com/taiki-e/cargo-hack.git
+    default_branch: main
+    pinned_sha: "ea3760c7b3034b5aa5860e4a901d5df5dd9023eb"
+    license_tier: permissive
+    license_digest_sha256: "8366d2520c4bcc3811fb4a0e3a5491369835d2cd53576df205393a5d29ce6e6b"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-mutants
+    upstream_url: https://github.com/sourcefrog/cargo-mutants.git
+    default_branch: main
+    pinned_sha: "a7a932249b050727a9b38b39ec747474d2e28371"
+    license_tier: permissive
+    license_digest_sha256: "6b43c1c60191cd76da6ba6afb582a9a781503b69eb4cf7a88dae8196db4ce0bf"
+    license_notes: "MIT"
+    status: active
+  - slug: cargo-zigbuild
+    upstream_url: https://github.com/rust-cross/cargo-zigbuild.git
+    default_branch: main
+    pinned_sha: "2d7628f79c96c8cbf7202550d351bed6cf85a03c"
+    license_tier: permissive
+    license_digest_sha256: "882f5eec9a319ebe140f9b042ebe18ba92fdc0cd0f75ff209ff6c8d660bb1ea2"
+    license_notes: "MIT"
+    status: active
+  - slug: git-cliff
+    upstream_url: https://github.com/orhun/git-cliff.git
+    default_branch: main
+    pinned_sha: "39ddd9234954db36a1eedcba2233392c1d07b619"
+    license_tier: permissive
+    license_digest_sha256: "90af13c43048bec455cb2ea1fcaa40a5e978aa2c84c3120e210c889b3acf607d"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: lychee
+    upstream_url: https://github.com/lycheeverse/lychee.git
+    default_branch: master
+    pinned_sha: "d423472de6d09e13b6dccccd851094bc87d96f58"
+    license_tier: permissive
+    license_digest_sha256: "1a9bf35c62e9833109a994167620505ccce6c564d4d2ba360fde4608bf033ca6"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: release-plz
+    upstream_url: https://github.com/release-plz/release-plz.git
+    default_branch: main
+    pinned_sha: "b2dc5643a1b8540f17cae9cb33cbc76189242db6"
+    license_tier: permissive
+    license_digest_sha256: "ea37466ac4e85decc480b468762d9e399e8f259617adc8051caa74f77c898c3a"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: sigstore-rs
+    upstream_url: https://github.com/sigstore/sigstore-rs.git
+    default_branch: main
+    pinned_sha: "a966e8ee6334ce68f0f4ee5a13d1df4a85bed7e1"
+    license_tier: permissive
+    license_digest_sha256: "983fb1ee3540e16e7021e67547328ed4aa869583f53e061fd995b99364fb6791"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: typos
+    upstream_url: https://github.com/crate-ci/typos.git
+    default_branch: main
+    pinned_sha: "0dbc987e79f2aacbea52257e1529d91d294623a8"
+    license_tier: permissive
+    license_digest_sha256: "2b810ddcdbb7047a3bc8780ff974fc70fa88f87640a0d1f62985b606ae0138e9"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: switchblade
+    upstream_url: https://github.com/anomalyco/switchblade.git
+    default_branch: dev
+    pinned_sha: "b80eef79c90165c21cfa6c352c560f40fa5ac127"
+    license_tier: permissive
+    license_digest_sha256: "bea68f3197994b3040eb0e2aa419786ddd1460338b5d2f5d795b441ddf247e84"
+    license_notes: "MIT"
+    status: active
