@@ -4,7 +4,7 @@ use labs_sync::git::{
 };
 use labs_sync::github::{
     IntakeOutcome, SyncOutcome, check_rate_limit, ensure_rate_limit_or_wait, intake_candidate,
-    parse_intake_tsv, submit_swh_save, sync_entry, verify_fork,
+    parse_intake_tsv, set_wait_on_core_rate_limit, submit_swh_save, sync_entry, verify_fork,
 };
 use labs_sync::json;
 use labs_sync::manifest::Manifest;
@@ -192,6 +192,7 @@ fn run_sync(
     const CHUNK_SIZE: usize = 25;
     let per_repo_calls: i64 = if verify { 12 } else { 6 };
     let estimated_calls = (slugs.len() as i64) * per_repo_calls;
+    set_wait_on_core_rate_limit(wait_rate_limit);
     if wait_rate_limit {
         let initial_chunk = slugs.len().min(CHUNK_SIZE) as i64;
         ensure_rate_limit_or_wait(per_repo_calls * initial_chunk, true)?;
@@ -515,6 +516,7 @@ fn run_intake(
     let tsv_text = fs::read_to_string(&tsv_file)
         .map_err(|e| AppError::runtime(format!("Cannot read '{}': {e}", tsv_file.display())))?;
     let candidates = parse_intake_tsv(&tsv_text)?;
+    set_wait_on_core_rate_limit(wait_rate_limit);
     if wait_rate_limit {
         ensure_rate_limit_or_wait(300, true)?;
     } else {

@@ -9,10 +9,21 @@ use std::collections::{BTreeSet, HashMap};
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const RATE_LIMIT_BUFFER: i64 = 50;
+static WAIT_ON_CORE_RATE_LIMIT: AtomicBool = AtomicBool::new(false);
+
+pub fn set_wait_on_core_rate_limit(enabled: bool) {
+    WAIT_ON_CORE_RATE_LIMIT.store(enabled, Ordering::Relaxed);
+}
+
+pub fn is_core_rate_limit_exceeded(stderr: &str) -> bool {
+    let lower = stderr.to_ascii_lowercase();
+    lower.contains("api rate limit exceeded") && !lower.contains("secondary rate limit")
+}
 
 pub fn is_license_path(path: &str) -> bool {
     let lower = path.to_ascii_lowercase();
@@ -37,7 +48,10 @@ fn is_transient_rate_limit(stderr: &str) -> bool {
     lower.contains("secondary rate limit")
         || lower.contains("was submitted too quickly")
         || lower.contains("http 429")
-        || lower.contains("api rate limit exceeded")
+        || lower.contains("http 500")
+        || lower.contains("http 502")
+        || lower.contains("http 503")
+        || lower.contains("unexpected end of json input")
         || lower.contains("operation timed out")
         || lower.contains("i/o timeout")
         || lower.contains("tls handshake timeout")
@@ -50,7 +64,7 @@ pub fn gh_api_bytes(args: &[&str]) -> Result<Vec<u8>, AppError> {
 }
 
 pub fn gh_api_bytes_with_input(args: &[&str], input: Option<&str>) -> Result<Vec<u8>, AppError> {
-    for attempt in 0..2 {
+    for attempt in 0..3 {
         let mut cmd = gh_cmd();
         cmd.arg("api").args(args);
         if input.is_some() {
@@ -74,8 +88,32 @@ pub fn gh_api_bytes_with_input(args: &[&str], input: Option<&str>) -> Result<Vec
             return Ok(out.stdout);
         }
         let stderr = String::from_utf8_lossy(&out.stderr).trim().to_owned();
-        if attempt == 0 && is_transient_rate_limit(&stderr) {
-            eprintln!("WARN: GitHub secondary rate limit hit; retrying in 15s...");
+        if is_core_rate_limit_exceeded(&stderr) {
+            if attempt < 2
+                && args != ["/rate_limit"]
+                && WAIT_ON_CORE_RATE_LIMIT.load(Ordering::Relaxed)
+            {
+                let now_unix = SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .map(|d| d.as_secs() as i64)
+                    .unwrap_or(0);
+                let reset = fetch_rate_limit()
+                    .map(|s| s.reset)
+                    .unwrap_or(now_unix.saturating_add(60));
+                let wait_secs = compute_reset_wait_secs(now_unix, reset);
+                eprintln!(
+                    "CORE RATE LIMIT HIT mid-request on {args:?}; sleeping {wait_secs}s until reset={reset}..."
+                );
+                thread::sleep(Duration::from_secs(wait_secs));
+                continue;
+            }
+            return Err(AppError::rate_limit(format!(
+                "gh api {:?} failed: {stderr}",
+                args
+            )));
+        }
+        if attempt < 2 && is_transient_rate_limit(&stderr) {
+            eprintln!("WARN: GitHub transient/secondary limit hit; retrying in 15s...");
             thread::sleep(Duration::from_secs(15));
             continue;
         }
@@ -954,7 +992,7 @@ pub fn intake_candidate(
 
 #[cfg(test)]
 mod tests {
-    use super::compute_reset_wait_secs;
+    use super::{compute_reset_wait_secs, is_core_rate_limit_exceeded, is_transient_rate_limit};
 
     #[test]
     fn compute_reset_wait_secs_handles_future_past_and_clamp() {
@@ -962,5 +1000,26 @@ mod tests {
         assert_eq!(compute_reset_wait_secs(1000, 900), 5);
         assert_eq!(compute_reset_wait_secs(1000, 1000), 5);
         assert_eq!(compute_reset_wait_secs(1000, 99999), 3700);
+    }
+
+    #[test]
+    fn classifies_core_rate_limit_and_transient_errors() {
+        assert!(is_core_rate_limit_exceeded(
+            "gh: API rate limit exceeded for user ID 123 (HTTP 403)"
+        ));
+        assert!(!is_core_rate_limit_exceeded(
+            "gh: You have exceeded a secondary rate limit (HTTP 403)"
+        ));
+        assert!(!is_transient_rate_limit(
+            "gh: API rate limit exceeded for user ID 123 (HTTP 403)"
+        ));
+        assert!(is_transient_rate_limit(
+            "gh: You have exceeded a secondary rate limit (HTTP 403)"
+        ));
+        assert!(is_transient_rate_limit("unexpected end of JSON input"));
+        assert!(is_transient_rate_limit("failed: HTTP 500"));
+        assert!(is_transient_rate_limit("failed: HTTP 502"));
+        assert!(is_transient_rate_limit("failed: HTTP 503"));
+        assert!(!is_transient_rate_limit("gh: Not Found (HTTP 404)"));
     }
 }
