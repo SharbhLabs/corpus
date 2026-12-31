@@ -695,3 +695,61 @@ fn remove_tree_inner(path: &Path) -> Result<(), AppError> {
     }
     Ok(())
 }
+
+pub fn parse_df_kp_avail_kib(stdout: &str) -> Result<u64, AppError> {
+    let body = stdout
+        .lines()
+        .skip(1)
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    let tokens: Vec<&str> = body.split_ascii_whitespace().collect();
+    if tokens.len() < 4 {
+        return Err(AppError::runtime(format!(
+            "Unexpected df -kP output (expected >= 4 columns): '{body}'"
+        )));
+    }
+    tokens[3].parse::<u64>().map_err(|e| {
+        AppError::runtime(format!(
+            "Cannot parse available KiB '{}' from df -kP output: {e}",
+            tokens[3]
+        ))
+    })
+}
+
+pub fn available_kib(path: &Path) -> Result<u64, AppError> {
+    let out = Command::new("df")
+        .arg("-kP")
+        .arg(path)
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| AppError::runtime(format!("Failed to execute df -kP: {e}")))?;
+    if !out.status.success() {
+        let stderr = String::from_utf8_lossy(&out.stderr).trim().to_owned();
+        return Err(AppError::runtime(format!(
+            "df -kP '{}' failed: {stderr}",
+            path.display()
+        )));
+    }
+    let stdout = String::from_utf8(out.stdout)
+        .map_err(|e| AppError::runtime(format!("Non-UTF-8 df -kP output: {e}")))?;
+    parse_df_kp_avail_kib(&stdout)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_df_kp_avail_kib;
+
+    #[test]
+    fn parse_df_kp_handles_standard_wrapped_and_bad_output() {
+        let standard = "Filesystem     1024-blocks       Used Available Capacity Mounted on\n/dev/disk3s3s1  1948404040 1872938116  75465924       4% /\n";
+        assert_eq!(parse_df_kp_avail_kib(standard).ok(), Some(75_465_924));
+
+        let wrapped = "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/mapper/very-long-volume-name\n  1000000 400000 600000 40% /data\n";
+        assert_eq!(parse_df_kp_avail_kib(wrapped).ok(), Some(600_000));
+
+        assert!(parse_df_kp_avail_kib("Filesystem 1024-blocks Used Available\n").is_err());
+        assert!(parse_df_kp_avail_kib("header\n/dev/x 10 5 notanumber 50% /\n").is_err());
+    }
+}

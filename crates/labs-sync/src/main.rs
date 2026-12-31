@@ -1,6 +1,6 @@
 use labs_sync::git::{
-    RoomALock, bundle_repo, close_repo, open_repo, resolve_room_a_dir, validate_bundle_out_dir,
-    verify_existing_bundle,
+    RoomALock, available_kib, bundle_repo, close_repo, open_repo, resolve_room_a_dir,
+    validate_bundle_out_dir, verify_existing_bundle,
 };
 use labs_sync::github::{
     IntakeOutcome, SyncOutcome, check_rate_limit, ensure_rate_limit_or_wait, intake_candidate,
@@ -22,7 +22,9 @@ fn print_usage() {
     println!(
         "  labs-sync sync <slug>|--all [--offset N] [--limit M] [--wait-rate-limit] [--approve-license <sha256>] [--verify] [--json]"
     );
-    println!("  labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--force] [--json]");
+    println!(
+        "  labs-sync bundle <slug>|--all [--offset N] [--limit M] [--min-free-gib N] [--out-dir <dir>] [--swh] [--force] [--json]"
+    );
     println!(
         "  labs-sync intake <tsv-file> [--min-pushed YYYY-MM-DD] [--pacing-ms N] [--wait-rate-limit] [--json]"
     );
@@ -317,6 +319,10 @@ fn run_bundle(
 ) -> Result<(), AppError> {
     let mut target_slug: Option<String> = None;
     let mut bundle_all = false;
+    let mut offset: usize = 0;
+    let mut offset_set = false;
+    let mut limit: Option<usize> = None;
+    let mut min_free_gib: Option<u64> = None;
     let mut out_dir_arg: Option<PathBuf> = None;
     let mut submit_swh = false;
     let mut force = false;
@@ -329,6 +335,39 @@ fn run_bundle(
             "--swh" => submit_swh = true,
             "--force" => force = true,
             "--json" => as_json = true,
+            "--offset" => {
+                let val = args
+                    .get(i + 1)
+                    .ok_or_else(|| AppError::policy("--offset requires a non-negative integer."))?;
+                offset = val
+                    .parse::<usize>()
+                    .map_err(|_| AppError::policy(format!("Invalid --offset value '{val}'.")))?;
+                offset_set = true;
+                i += 1;
+            }
+            "--limit" => {
+                let val = args
+                    .get(i + 1)
+                    .ok_or_else(|| AppError::policy("--limit requires a positive integer."))?;
+                let parsed = val
+                    .parse::<usize>()
+                    .map_err(|_| AppError::policy(format!("Invalid --limit value '{val}'.")))?;
+                if parsed == 0 {
+                    return Err(AppError::policy("--limit must be >= 1."));
+                }
+                limit = Some(parsed);
+                i += 1;
+            }
+            "--min-free-gib" => {
+                let val = args
+                    .get(i + 1)
+                    .ok_or_else(|| AppError::policy("--min-free-gib requires an integer GiB."))?;
+                let parsed = val.parse::<u64>().map_err(|_| {
+                    AppError::policy(format!("Invalid --min-free-gib value '{val}'."))
+                })?;
+                min_free_gib = Some(parsed);
+                i += 1;
+            }
             "--out-dir" => {
                 let val = args
                     .get(i + 1)
@@ -351,15 +390,19 @@ fn run_bundle(
 
     if bundle_all == target_slug.is_some() {
         return Err(AppError::policy(
-            "Usage: labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--force] [--json]",
+            "Usage: labs-sync bundle <slug>|--all [--offset N] [--limit M] [--min-free-gib N] [--out-dir <dir>] [--swh] [--force] [--json]",
         ));
+    }
+    if (offset_set || limit.is_some()) && !bundle_all {
+        return Err(AppError::policy("--offset and --limit require --all."));
     }
 
     let raw_out_dir = out_dir_arg.unwrap_or_else(|| room_a_dir.join("bundles"));
     let out_dir = validate_bundle_out_dir(&raw_out_dir)?;
 
     let slugs: Vec<String> = if bundle_all {
-        manifest.entries.iter().map(|e| e.slug.clone()).collect()
+        let all: Vec<String> = manifest.entries.iter().map(|e| e.slug.clone()).collect();
+        slice_slugs(&all, offset, limit)
     } else if let Some(s) = target_slug {
         if manifest.find(&s).is_none() {
             return Err(AppError::policy(format!("Unknown slug '{s}'.")));
@@ -373,6 +416,7 @@ fn run_bundle(
     let mut receipts = Vec::with_capacity(total);
     let mut skipped_existing = 0usize;
     let mut failed: Vec<(String, String)> = Vec::new();
+    let mut halted_at: Option<(String, u64)> = None;
     for (idx, slug) in slugs.iter().enumerate() {
         let entry = manifest
             .find(slug)
@@ -385,6 +429,18 @@ fn run_bundle(
             eprintln!("[{}/{}] SKIP {slug} (verified existing)", idx + 1, total);
             receipts.push(existing);
             continue;
+        }
+        if let Some(min_gib) = min_free_gib {
+            let avail_kib = available_kib(&out_dir)?;
+            let min_kib = min_gib.saturating_mul(1024 * 1024);
+            if avail_kib < min_kib {
+                let avail_gib = avail_kib / (1024 * 1024);
+                eprintln!(
+                    "HALT: available disk {avail_gib} GiB < --min-free-gib {min_gib} GiB before bundling '{slug}'; stopping cleanly."
+                );
+                halted_at = Some((slug.clone(), avail_gib));
+                break;
+            }
         }
         if bundle_all {
             eprintln!("[{}/{}] bundle {slug}", idx + 1, total);
@@ -433,6 +489,11 @@ fn run_bundle(
     }
 
     let ok = failed.is_empty();
+    let halted_low_disk = halted_at.is_some();
+    let halted_at_json = match &halted_at {
+        Some((slug, _)) => json::escape_string(slug),
+        None => "null".to_owned(),
+    };
     if as_json {
         let items: Vec<String> = receipts.iter().map(|r| r.to_json()).collect();
         let failed_json: Vec<String> = failed
@@ -446,10 +507,12 @@ fn run_bundle(
             })
             .collect();
         println!(
-            "{{\"ok\":{},\"count\":{},\"skipped_existing\":{},\"failed\":[{}],\"bundles\":[{}]}}",
+            "{{\"ok\":{},\"count\":{},\"skipped_existing\":{},\"halted_low_disk\":{},\"halted_at\":{},\"failed\":[{}],\"bundles\":[{}]}}",
             ok,
             receipts.len(),
             skipped_existing,
+            halted_low_disk,
+            halted_at_json,
             failed_json.join(","),
             items.join(",")
         );
