@@ -7392,3 +7392,59 @@ entries:
     license_digest_sha256: "bea68f3197994b3040eb0e2aa419786ddd1460338b5d2f5d795b441ddf247e84"
     license_notes: "MIT"
     status: active
+  - slug: flamegraph
+    upstream_url: https://github.com/flamegraph-rs/flamegraph.git
+    default_branch: main
+    pinned_sha: "da9049c9a28a3a0e9f82f9134c8c2fa5866a06e5"
+    license_tier: permissive
+    license_digest_sha256: "6dc45241068475776de11b4a60bdaf3d49f8bb750721a54de41933b24f5c0802"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: maturin
+    upstream_url: https://github.com/PyO3/maturin.git
+    default_branch: main
+    pinned_sha: "322b748a526dfbe30330a1349022fa59cf7c0951"
+    license_tier: permissive
+    license_digest_sha256: "18b10f79d80e5e8cec668f2fc3b71b5a64519a17ed7e143dd56f31e490cc8551"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-expand
+    upstream_url: https://github.com/dtolnay/cargo-expand.git
+    default_branch: master
+    pinned_sha: "f44df17c2a1532c842205a63c5113c1657e23f3e"
+    license_tier: permissive
+    license_digest_sha256: "9037ad80457c7dac9eeea0432478e1760684439673c35598930fc70d54be012e"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: nickel
+    upstream_url: https://github.com/nickel-lang/nickel.git
+    default_branch: master
+    pinned_sha: "97c983a12870167f676c8d237434fba8aa59c515"
+    license_tier: permissive
+    license_digest_sha256: "8bd0c8270622507e4d3f22dd18cc1c91948cc27e5529ba58196eb0c6540261a5"
+    license_notes: "MIT"
+    status: active
+  - slug: insta
+    upstream_url: https://github.com/mitsuhiko/insta.git
+    default_branch: master
+    pinned_sha: "a4e39b8a82b1ce7df83b8d1ea8b57a574be11d4b"
+    license_tier: permissive
+    license_digest_sha256: "7cf316dedb95cd5253c1b5046ff9decc0575d6accbe56fe0e064cea80f3cb206"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: cargo-generate
+    upstream_url: https://github.com/cargo-generate/cargo-generate.git
+    default_branch: main
+    pinned_sha: "1bbff537746e83c2cc285d8c01fdf7b27049d4ea"
+    license_tier: permissive
+    license_digest_sha256: "ae27e1a76ac2ecf0848c2f781faa96557d3988643f5f15fa74ce110606b9901d"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-release
+    upstream_url: https://github.com/crate-ci/cargo-release.git
+    default_branch: main
+    pinned_sha: "66d30a72cf314f25ca825e34b284b6ede231d652"
+    license_tier: permissive
+    license_digest_sha256: "2b810ddcdbb7047a3bc8780ff974fc70fa88f87640a0d1f62985b606ae0138e9"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
