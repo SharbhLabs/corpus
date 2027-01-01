@@ -7560,3 +7560,51 @@ entries:
     license_digest_sha256: "61d5499b073476c94f14d831959d8d2ccd9f8e6a93dad1375d831ca8c144b8bd"
     license_notes: "Apache-2.0"
     status: active
+  - slug: bootc
+    upstream_url: https://github.com/bootc-dev/bootc.git
+    default_branch: main
+    pinned_sha: "37cc156681ec149e8183ad95918d6151c25c6546"
+    license_tier: permissive
+    license_digest_sha256: "3951d08fbe17a0c4c9fce41064e4f4a939770a05c0635a23aa0246917d4a5908"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-bisect-rustc
+    upstream_url: https://github.com/rust-lang/cargo-bisect-rustc.git
+    default_branch: main
+    pinned_sha: "1a5ecd7a6b2e9a4e91635cbba9a43e1affb38fe5"
+    license_tier: permissive
+    license_digest_sha256: "80cabaaec5a73c46fa7e7578e8a3450464db9df575ed5d178c36c3b76b37b2d2"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-llvm-lines
+    upstream_url: https://github.com/dtolnay/cargo-llvm-lines.git
+    default_branch: master
+    pinned_sha: "d08bcd4d116abfea9e50141d5d68aae6a120e868"
+    license_tier: permissive
+    license_digest_sha256: "9037ad80457c7dac9eeea0432478e1760684439673c35598930fc70d54be012e"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-make
+    upstream_url: https://github.com/sagiegurari/cargo-make.git
+    default_branch: master
+    pinned_sha: "25879ec120ffa48f50c3675986b2b69b4536f2c3"
+    license_tier: permissive
+    license_digest_sha256: "216c34d06f33280ca90ebfa83e5feb52c423b9485ca25ddf010a11e0a02c36be"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: cargo-quickinstall
+    upstream_url: https://github.com/cargo-bins/cargo-quickinstall.git
+    default_branch: main
+    pinned_sha: "ea12ac349a9032bfec14cb038689678a41b7b0c8"
+    license_tier: permissive
+    license_digest_sha256: "360422f86d3df1436a20d2dc5611199243b2e31603336cef72906aac8cf459e4"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: osv-scalibr
+    upstream_url: https://github.com/google/osv-scalibr.git
+    default_branch: main
+    pinned_sha: "51620443f66a4a5d7fba18d97c7e513e10586fec"
+    license_tier: permissive
+    license_digest_sha256: "11053404e161430960711bd5b122163b79ef14760dab7d8976d81d77c397ed7f"
+    license_notes: "Apache-2.0"
+    status: active
