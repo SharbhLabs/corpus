@@ -7712,3 +7712,59 @@ entries:
     license_digest_sha256: "8cf39ed56cabef5e003abe3b39a4819fbf35894f5c7ffe07e19ada05a736de7d"
     license_notes: "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
     status: active
+  - slug: bindgen
+    upstream_url: https://github.com/rust-lang/rust-bindgen.git
+    default_branch: main
+    pinned_sha: "a2f8322f88b31c651c2bb57c066a9c52a9e6d695"
+    license_tier: permissive
+    license_digest_sha256: "827aedeb445b4ce21061eefabf6a271c140c7725b004edd814a6ee852e38ee2a"
+    license_notes: "BSD-3-Clause"
+    status: active
+  - slug: cargo-outdated
+    upstream_url: https://github.com/kbknapp/cargo-outdated.git
+    default_branch: master
+    pinned_sha: "2a8513512bf05ba3e5d5c4ec3c751110a4b80afe"
+    license_tier: permissive
+    license_digest_sha256: "5da9dbc9654fc833ff8ae90825812cc16dd271a790f5f69996a5a64383c84954"
+    license_notes: "MIT"
+    status: active
+  - slug: cargo-sweep
+    upstream_url: https://github.com/holmgr/cargo-sweep.git
+    default_branch: master
+    pinned_sha: "bf8df7326e521180b75c9c0aee07afe7130713d1"
+    license_tier: permissive
+    license_digest_sha256: "7f76da661cd6ad6ee02d3938d5c2c33750b5f76b56ba3e2ac8ad692d544f137f"
+    license_notes: "MIT"
+    status: active
+  - slug: cargo-workspaces
+    upstream_url: https://github.com/pksunkara/cargo-workspaces.git
+    default_branch: master
+    pinned_sha: "41657116ce4648a7e1a537a5907adf7ed26f1023"
+    license_tier: permissive
+    license_digest_sha256: "a38309e7221bd287fe37edbe92e57eb5922d919906e2dcd4a96b4a9582ccdf13"
+    license_notes: "MIT"
+    status: active
+  - slug: cxx
+    upstream_url: https://github.com/dtolnay/cxx.git
+    default_branch: master
+    pinned_sha: "b30dd11920bac4f681a540712bf59990940a3b95"
+    license_tier: permissive
+    license_digest_sha256: "9037ad80457c7dac9eeea0432478e1760684439673c35598930fc70d54be012e"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: oras-go
+    upstream_url: https://github.com/oras-project/oras-go.git
+    default_branch: main
+    pinned_sha: "d0e871f577c87ad2263792f33ac88ae6e43fec7b"
+    license_tier: permissive
+    license_digest_sha256: "1d42eb49431cc674e3eb6414978716725f28113fb54851b1be11b81635609275"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: tough
+    upstream_url: https://github.com/awslabs/tough.git
+    default_branch: develop
+    pinned_sha: "a2728e8596b9498acbd8cfe0ad7bceefc717eccf"
+    license_tier: permissive
+    license_digest_sha256: "aeb297ebbd658903ccf4655c58236729a0beff49564c1d5d4b59deeca289113e"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
