@@ -37,6 +37,15 @@ pub fn is_license_path(path: &str) -> bool {
         || name.starts_with("notice")
 }
 
+pub fn is_british_licence_path(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    if lower.starts_with("licences/") || lower.contains("/licences/") {
+        return true;
+    }
+    let name = lower.rsplit('/').next().unwrap_or(lower.as_str());
+    name.starts_with("licence")
+}
+
 fn gh_cmd() -> Command {
     let mut cmd = Command::new("gh");
     cmd.env("GH_PROMPT_DISABLED", "1").stdin(Stdio::null());
@@ -318,6 +327,25 @@ pub fn compute_upstream_license_digest(
         };
         if is_license_path(path) {
             targets.push((path.to_owned(), blob_sha.to_owned()));
+        }
+    }
+    if targets.is_empty() {
+        for item in items {
+            if item.get("type").and_then(Value::as_str) != Some("blob") {
+                continue;
+            }
+            if item.get("mode").and_then(Value::as_str) == Some("120000") {
+                continue;
+            }
+            let Some(path) = item.get("path").and_then(Value::as_str) else {
+                continue;
+            };
+            let Some(blob_sha) = item.get("sha").and_then(Value::as_str) else {
+                continue;
+            };
+            if is_british_licence_path(path) {
+                targets.push((path.to_owned(), blob_sha.to_owned()));
+            }
         }
     }
     targets.sort_by(|a, b| a.0.cmp(&b.0));

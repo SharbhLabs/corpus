@@ -7448,3 +7448,115 @@ entries:
     license_digest_sha256: "2b810ddcdbb7047a3bc8780ff974fc70fa88f87640a0d1f62985b606ae0138e9"
     license_notes: "Apache-2.0 OR MIT"
     status: active
+  - slug: actionlint
+    upstream_url: https://github.com/rhysd/actionlint.git
+    default_branch: main
+    pinned_sha: "011a6d15e749bb3f2d771eed9c7aa0e7e3e10ee7"
+    license_tier: permissive
+    license_digest_sha256: "9158399a03475e998da78cb99933f6e33747e7809184a131692777db5e22d3a7"
+    license_notes: "MIT"
+    status: active
+  - slug: capslock
+    upstream_url: https://github.com/google/capslock.git
+    default_branch: main
+    pinned_sha: "ceef72d076d06c41e6b74c54a608c7187a25ec46"
+    license_tier: permissive
+    license_digest_sha256: "4af54abe78325ebdaa79e10b05d466d8d654a17917904d5803c0ab9d95d7e3d8"
+    license_notes: "BSD-3-Clause"
+    status: active
+  - slug: cargo-edit
+    upstream_url: https://github.com/killercup/cargo-edit.git
+    default_branch: master
+    pinned_sha: "5cf6c0ba4c9bb604617630fff870213cec824a0f"
+    license_tier: permissive
+    license_digest_sha256: "2b810ddcdbb7047a3bc8780ff974fc70fa88f87640a0d1f62985b606ae0138e9"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-udeps
+    upstream_url: https://github.com/est31/cargo-udeps.git
+    default_branch: master
+    pinned_sha: "354ce235b6a527cdb72cf6aefb1fcb4b5dbad07c"
+    license_tier: permissive
+    license_digest_sha256: "1b8e89c7428bfc7f972ba93e321413615908760debe18046dd493ca1f909b63f"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: criterion
+    upstream_url: https://github.com/bheisler/criterion.rs.git
+    default_branch: master
+    pinned_sha: "3dbc6c618acb48885066422d81d50729aa17b2b7"
+    license_tier: permissive
+    license_digest_sha256: "4e730397d432e75d9c6698fb7fa58199c9105707bf308c54dedb926a9ef86af3"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cross
+    upstream_url: https://github.com/cross-rs/cross.git
+    default_branch: main
+    pinned_sha: "c6efdb2f20a51d552338ba95cbc51de406a944aa"
+    license_tier: permissive
+    license_digest_sha256: "842d986f5ca9c6586a1143b3843293e50a57a7a34401b077ca523dffd37e56ec"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: divan
+    upstream_url: https://github.com/nvzqz/divan.git
+    default_branch: main
+    pinned_sha: "55ec68e31526c28c7825fa1bb884f326b619a879"
+    license_tier: permissive
+    license_digest_sha256: "781bddeae5baf100ddfc32b166ec709579429ee4b8c76559d273cf76fecfbfb1"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: in-toto-golang
+    upstream_url: https://github.com/in-toto/in-toto-golang.git
+    default_branch: master
+    pinned_sha: "d73848d155e645fce7edc5525fd0cedd3bb77ca2"
+    license_tier: permissive
+    license_digest_sha256: "8ad7f0d11e619691d0abab871cb9a0c7009eecdfa77a2ff927f4eb9b7b35468d"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: loom
+    upstream_url: https://github.com/tokio-rs/loom.git
+    default_branch: master
+    pinned_sha: "d450c264e138d1661721dd194d2dea1bca0e46cb"
+    license_tier: permissive
+    license_digest_sha256: "f83504dfa8868f05f134e8cc0ec5ce585807db2be7322e1d4d3298cc41c0df70"
+    license_notes: "MIT"
+    status: active
+  - slug: sigstore-go
+    upstream_url: https://github.com/sigstore/sigstore-go.git
+    default_branch: main
+    pinned_sha: "6d9f61911c6ffc67472e1ca3f80451492b10a39d"
+    license_tier: permissive
+    license_digest_sha256: "602699ec980bf688d8f7916219a6ff4fc548a42cc9a1c4ccfd90332c223d2f0a"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: taplo
+    upstream_url: https://github.com/tamasfe/taplo.git
+    default_branch: master
+    pinned_sha: "08f343be02ce1b20296470396a42f0fa47820449"
+    license_tier: permissive
+    license_digest_sha256: "ad2945ba91f82cec36b9d4971291f2be08edd2ac29af218e48f21ae9ae50f4c5"
+    license_notes: "MIT"
+    status: active
+  - slug: tokei
+    upstream_url: https://github.com/XAMPPRocky/tokei.git
+    default_branch: master
+    pinned_sha: "c14f744716272fadeb27a74443cdffa0af35f82f"
+    license_tier: permissive
+    license_digest_sha256: "72743efcf2ad5d25e49cdf1ec97a8ef6be9409ed49f796519be9a06732823e77"
+    license_notes: "Apache-2.0 OR MIT (LICENCE-*)"
+    status: active
+  - slug: wasm-tools
+    upstream_url: https://github.com/bytecodealliance/wasm-tools.git
+    default_branch: main
+    pinned_sha: "484760a6912a8f8c3c76e36f2ef3dc3373abcfbe"
+    license_tier: permissive
+    license_digest_sha256: "6a7181193d3eba40653a7345c2ed81d4de1a8069a1e3b83be35d613b70b45fc1"
+    license_notes: "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    status: active
+  - slug: umoci
+    upstream_url: https://github.com/opencontainers/umoci.git
+    default_branch: main
+    pinned_sha: "f5d1219acaf67127ebacf6306776d3ff465735ea"
+    license_tier: permissive
+    license_digest_sha256: "61d5499b073476c94f14d831959d8d2ccd9f8e6a93dad1375d831ca8c144b8bd"
+    license_notes: "Apache-2.0"
+    status: active

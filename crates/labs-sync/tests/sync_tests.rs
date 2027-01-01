@@ -2,7 +2,7 @@ use labs_sync::git::{
     bundle_from_url, remove_tree_safe, set_tree_readonly, swhid_rev, validate_bundle_out_dir,
     validate_room_a_dir, verify_existing_bundle,
 };
-use labs_sync::github::{is_license_path, parse_intake_tsv};
+use labs_sync::github::{is_british_licence_path, is_license_path, parse_intake_tsv};
 use labs_sync::json;
 use labs_sync::manifest::{
     EntryStatus, LicenseTier, Manifest, ManifestEntry, ZERO_SHA40, ZERO_SHA64,
@@ -64,6 +64,16 @@ fn license_path_matcher_covers_root_and_nested_files() {
     assert!(is_license_path("LICENSES/MIT.txt"));
     assert!(!is_license_path("src/main.rs"));
     assert!(!is_license_path("README.md"));
+}
+
+#[test]
+fn british_licence_path_matcher_covers_root_and_nested_files() {
+    assert!(is_british_licence_path("LICENCE-APACHE"));
+    assert!(is_british_licence_path("LICENCE-MIT"));
+    assert!(is_british_licence_path("LICENCES/MIT.txt"));
+    assert!(is_british_licence_path("crates/foo/LICENCE"));
+    assert!(!is_british_licence_path("LICENSE"));
+    assert!(!is_british_licence_path("src/main.rs"));
 }
 
 #[test]
