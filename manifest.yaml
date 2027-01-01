@@ -7608,3 +7608,107 @@ entries:
     license_digest_sha256: "11053404e161430960711bd5b122163b79ef14760dab7d8976d81d77c397ed7f"
     license_notes: "Apache-2.0"
     status: active
+  - slug: cargo-auditable
+    upstream_url: https://github.com/rust-secure-code/cargo-auditable.git
+    default_branch: master
+    pinned_sha: "74ae287406c16070a2410bd0b9791cd515ca9e16"
+    license_tier: permissive
+    license_digest_sha256: "3ac25b9d50716486ae79076e61fef03dadcd2f6571deb379492b840eb468a312"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-careful
+    upstream_url: https://github.com/RalfJung/cargo-careful.git
+    default_branch: master
+    pinned_sha: "133ff58b13374bde0a70aee408785247bbcb301c"
+    license_tier: permissive
+    license_digest_sha256: "9037ad80457c7dac9eeea0432478e1760684439673c35598930fc70d54be012e"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-geiger
+    upstream_url: https://github.com/geiger-rs/cargo-geiger.git
+    default_branch: master
+    pinned_sha: "118a9a2812098ad757c9174ad00be21deaea7e0d"
+    license_tier: permissive
+    license_digest_sha256: "b5d2fc415979b8cd31262795d57f301bd631c994e5e41d3b740c07aec9a4d003"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-minimal-versions
+    upstream_url: https://github.com/taiki-e/cargo-minimal-versions.git
+    default_branch: main
+    pinned_sha: "442a2bd63d33e37bddab5ef7300b5029f397b393"
+    license_tier: permissive
+    license_digest_sha256: "8366d2520c4bcc3811fb4a0e3a5491369835d2cd53576df205393a5d29ce6e6b"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-msrv
+    upstream_url: https://github.com/foresterre/cargo-msrv.git
+    default_branch: main
+    pinned_sha: "26c073841d731a077b57069996b2c029c8671420"
+    license_tier: permissive
+    license_digest_sha256: "41540986634fff7d3785e28be6ad83dff723f2929a40879804f9b50f1b6fa608"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-public-api
+    upstream_url: https://github.com/cargo-public-api/cargo-public-api.git
+    default_branch: main
+    pinned_sha: "18e3cc79f006db845cabbd6d268e4aa81aa2597a"
+    license_tier: permissive
+    license_digest_sha256: "b56c1d10771aa18235b0818b55dc075dbe4610e2eaab87e95d30d1e6f7b68af7"
+    license_notes: "MIT"
+    status: active
+  - slug: cargo-show-asm
+    upstream_url: https://github.com/pacak/cargo-show-asm.git
+    default_branch: master
+    pinned_sha: "5c0b140c004b1a90cd839745cedced6549995eea"
+    license_tier: permissive
+    license_digest_sha256: "7b45d5db8ea8f267a3a3095e81e77e08cb09117b3fdffcc38fc8f931c9dbd3e0"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-tarpaulin
+    upstream_url: https://github.com/xd009642/tarpaulin.git
+    default_branch: develop
+    pinned_sha: "bb35531b3616ff4cc4fea5af9f0b9c4062f18bdb"
+    license_tier: permissive
+    license_digest_sha256: "b6cb336a683a8b208cf8771d8b7753278561d5de3d1548328a2ff853b1fd1fd2"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: cargo-xwin
+    upstream_url: https://github.com/rust-cross/cargo-xwin.git
+    default_branch: main
+    pinned_sha: "356a30a896a7ae7763d4e891cb9f97ace7cc52bc"
+    license_tier: permissive
+    license_digest_sha256: "40c20bf25bb91da3e85edc235a09d9061fde68f4b56437d07e3e391b5aaf31ec"
+    license_notes: "MIT"
+    status: active
+  - slug: gittuf
+    upstream_url: https://github.com/gittuf/gittuf.git
+    default_branch: main
+    pinned_sha: "ea34396124db481405f0c1ad0177b85becf88701"
+    license_tier: permissive
+    license_digest_sha256: "fa1e22e54fe4e016343d260ea1164712ca4c138bfc6a138b1a5ff4e529447203"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: ignition
+    upstream_url: https://github.com/coreos/ignition.git
+    default_branch: main
+    pinned_sha: "7086719b79333969f1588e0de8da0487f4e4a3b9"
+    license_tier: permissive
+    license_digest_sha256: "83c961840abf0a2b64e7f83bb271507251d378f4e8293cf0bcfb7f89b0621c59"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: trybuild
+    upstream_url: https://github.com/dtolnay/trybuild.git
+    default_branch: master
+    pinned_sha: "c224867ff60ef8006f00749d938fffc6e95a437f"
+    license_tier: permissive
+    license_digest_sha256: "9037ad80457c7dac9eeea0432478e1760684439673c35598930fc70d54be012e"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
+  - slug: wit-bindgen
+    upstream_url: https://github.com/bytecodealliance/wit-bindgen.git
+    default_branch: main
+    pinned_sha: "3aa4696d0261a4ce146e077675eeedad69a5041a"
+    license_tier: permissive
+    license_digest_sha256: "8cf39ed56cabef5e003abe3b39a4819fbf35894f5c7ffe07e19ada05a736de7d"
+    license_notes: "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    status: active
