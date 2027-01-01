@@ -5,7 +5,7 @@ use crate::json;
 use crate::manifest::{EntryStatus, ManifestEntry, ZERO_SHA40};
 use crate::sha256::sha256_file;
 use std::env;
-use std::fs::{self, OpenOptions};
+use std::fs::{self, File, OpenOptions, TryLockError};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -15,7 +15,7 @@ pub const NULL_DEV: &str = "NUL";
 #[cfg(not(windows))]
 pub const NULL_DEV: &str = "/dev/null";
 
-fn validate_outside_sharbh(path: &Path, label: &str) -> Result<(), AppError> {
+pub(crate) fn validate_outside_sharbh(path: &Path, label: &str) -> Result<(), AppError> {
     let norm = path.to_string_lossy().replace('\\', "/");
     if norm.contains("/sharbh/") || norm.ends_with("/sharbh") || norm.contains("/worktrees/sharbh-")
     {
@@ -108,29 +108,46 @@ pub fn resolve_room_a_dir() -> Result<PathBuf, AppError> {
 }
 
 pub struct RoomALock {
-    path: PathBuf,
+    _file: File,
 }
 
 impl RoomALock {
     pub fn acquire(room_a_dir: &Path) -> Result<Self, AppError> {
         let path = room_a_dir.join(".labs-sync.lock");
-        let mut opts = OpenOptions::new();
-        opts.write(true).create_new(true);
-        let mut file = opts.open(&path).map_err(|e| {
-            AppError::runtime(format!(
-                "Cannot acquire lock '{}': {e} (another labs-sync may be running).",
+        if let Ok(meta) = fs::symlink_metadata(&path)
+            && (meta.file_type().is_symlink() || !meta.file_type().is_file())
+        {
+            return Err(AppError::policy(format!(
+                "Lock path '{}' must be a regular non-symlink file.",
                 path.display()
-            ))
+            )));
+        }
+        let mut opts = OpenOptions::new();
+        opts.create(true).read(true).write(true).truncate(false);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        let file = opts.open(&path).map_err(|e| {
+            AppError::runtime(format!("Cannot open lock '{}': {e}.", path.display()))
         })?;
-        use std::io::Write;
-        let _ = writeln!(file, "pid={}", std::process::id());
-        Ok(Self { path })
+        match file.try_lock() {
+            Ok(()) => Ok(Self { _file: file }),
+            Err(TryLockError::WouldBlock) => Err(AppError::runtime(
+                "Another labs-sync process holds .labs-sync.lock.".to_owned(),
+            )),
+            Err(e) => Err(AppError::runtime(format!(
+                "Cannot lock '{}': {e}.",
+                path.display()
+            ))),
+        }
     }
 }
 
 impl Drop for RoomALock {
     fn drop(&mut self) {
-        let _ = fs::remove_file(&self.path);
+        // Keep the inode in place so advisory try_lock() probes never race unlink.
     }
 }
 
@@ -176,6 +193,81 @@ pub fn checkout_path(room_a_dir: &Path, entry: &ManifestEntry) -> PathBuf {
         .join(&entry.slug)
 }
 
+pub fn open_detached_from_url(
+    target: &Path,
+    remote_url: &str,
+    pinned_sha: &str,
+    allow_local_file: bool,
+) -> Result<(), AppError> {
+    if target.exists() || fs::symlink_metadata(target).is_ok() {
+        return Err(AppError::policy(format!(
+            "Checkout '{}' already exists; run `labs-sync close` first.",
+            target.display()
+        )));
+    }
+    if let Some(parent) = target.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|e| AppError::runtime(format!("Cannot create '{}': {e}", parent.display())))?;
+    }
+    fs::create_dir(target)
+        .map_err(|e| AppError::runtime(format!("Cannot create '{}': {e}", target.display())))?;
+
+    let expected_sha = pinned_sha.to_ascii_lowercase();
+    let res = run_git_cmd(target, &["init", "--quiet"], allow_local_file)
+        .and_then(|_| {
+            run_git_cmd(
+                target,
+                &["remote", "add", "origin", remote_url],
+                allow_local_file,
+            )
+        })
+        .and_then(|_| {
+            run_git_cmd(
+                target,
+                &[
+                    "fetch",
+                    "--depth",
+                    "1",
+                    "--no-tags",
+                    "--no-recurse-submodules",
+                    "origin",
+                    &expected_sha,
+                ],
+                allow_local_file,
+            )
+        })
+        .and_then(|_| {
+            run_git_cmd(
+                target,
+                &["checkout", "--quiet", "--detach", "FETCH_HEAD"],
+                allow_local_file,
+            )
+        })
+        .and_then(|_| {
+            run_git_cmd(
+                target,
+                &["config", "remote.origin.pushurl", "no_push"],
+                allow_local_file,
+            )
+        })
+        .and_then(|_| {
+            let actual = read_head_sha(target)?;
+            if actual != expected_sha {
+                return Err(AppError::policy(format!(
+                    "Fetched HEAD '{actual}' does not match pinned SHA '{expected_sha}'."
+                )));
+            }
+            Ok(())
+        });
+
+    if let Err(e) = res {
+        let _ = remove_tree_safe(target);
+        return Err(e);
+    }
+
+    set_tree_readonly(target, true)
+}
+
 pub fn open_repo(room_a_dir: &Path, entry: &ManifestEntry) -> Result<PathBuf, AppError> {
     if entry.status != crate::manifest::EntryStatus::Active {
         return Err(AppError::policy(format!(
@@ -191,49 +283,8 @@ pub fn open_repo(room_a_dir: &Path, entry: &ManifestEntry) -> Result<PathBuf, Ap
         )));
     }
     let target = checkout_path(room_a_dir, entry);
-    if target.exists() {
-        return Err(AppError::policy(format!(
-            "Checkout '{}' already exists; run `labs-sync close {}` first.",
-            target.display(),
-            entry.slug
-        )));
-    }
-    if let Some(parent) = target.parent() {
-        fs::create_dir_all(parent)
-            .map_err(|e| AppError::runtime(format!("Cannot create '{}': {e}", parent.display())))?;
-    }
-    fs::create_dir(&target)
-        .map_err(|e| AppError::runtime(format!("Cannot create '{}': {e}", target.display())))?;
-
-    let init_res = run_git(&target, &["init", "--quiet"]);
-    if let Err(e) = init_res {
-        let _ = remove_tree_safe(&target);
-        return Err(e);
-    }
     let fork_url = entry.fork_url();
-    if let Err(e) = run_git(&target, &["remote", "add", "origin", &fork_url])
-        .and_then(|_| {
-            run_git(
-                &target,
-                &[
-                    "fetch",
-                    "--depth",
-                    "1",
-                    "--no-tags",
-                    "--no-recurse-submodules",
-                    "origin",
-                    &entry.pinned_sha,
-                ],
-            )
-        })
-        .and_then(|_| run_git(&target, &["checkout", "--quiet", "--detach", "FETCH_HEAD"]))
-        .and_then(|_| run_git(&target, &["config", "remote.origin.pushurl", "no_push"]))
-    {
-        let _ = remove_tree_safe(&target);
-        return Err(e);
-    }
-
-    set_tree_readonly(&target, true)?;
+    open_detached_from_url(&target, &fork_url, &entry.pinned_sha, false)?;
     Ok(target)
 }
 
@@ -291,10 +342,6 @@ fn run_git_cmd(cwd: &Path, args: &[&str], allow_local_file: bool) -> Result<(), 
         )));
     }
     Ok(())
-}
-
-fn run_git(cwd: &Path, args: &[&str]) -> Result<(), AppError> {
-    run_git_cmd(cwd, args, false)
 }
 
 pub fn swhid_rev(pinned_sha: &str) -> String {

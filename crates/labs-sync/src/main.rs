@@ -1,3 +1,4 @@
+use labs_sync::adhoc::{close_recast_bundle, open_adhoc, open_curated_with_bundle};
 use labs_sync::git::{
     RoomALock, available_kib, bundle_repo, close_repo, open_repo, resolve_room_a_dir,
     validate_bundle_out_dir, verify_existing_bundle,
@@ -17,8 +18,10 @@ use std::process::ExitCode;
 
 fn print_usage() {
     println!("Usage:");
-    println!("  labs-sync open <slug>");
-    println!("  labs-sync close <slug>");
+    println!(
+        "  labs-sync open <slug | owner/repo> [--ref <sha|branch>] [--approve-spdx <spdx>] [--bundle-dir <path>] [--json]"
+    );
+    println!("  labs-sync close (<slug> | --bundle <path>) [--json]");
     println!(
         "  labs-sync sync <slug>|--all [--offset N] [--limit M] [--wait-rate-limit] [--approve-license <sha256>] [--verify] [--json]"
     );
@@ -52,47 +55,215 @@ fn run() -> Result<(), AppError> {
     let room_a_dir = resolve_room_a_dir()?;
     let manifest_path = room_a_dir.join("corpus").join("manifest.yaml");
     let _lock = RoomALock::acquire(&room_a_dir)?;
-    let mut manifest = Manifest::load(&manifest_path)?;
 
     match cmd {
-        "open" => {
-            let slug = args
-                .get(1)
-                .ok_or_else(|| AppError::policy("Usage: labs-sync open <slug>"))?;
-            let entry = manifest
-                .find(slug)
-                .ok_or_else(|| AppError::policy(format!("Unknown slug '{slug}'.")))?;
-            let path = open_repo(&room_a_dir, entry)?;
-            println!(
-                "OK: opened {} at {} (detached, read-only, push=no_push)",
-                slug,
-                path.display()
-            );
-            Ok(())
+        "open" => run_open(&args[1..], &room_a_dir, &manifest_path),
+        "close" => run_close(&args[1..], &room_a_dir, &manifest_path),
+        "sync" => {
+            let mut manifest = Manifest::load(&manifest_path)?;
+            run_sync(&args[1..], &room_a_dir, &manifest_path, &mut manifest)
         }
-        "close" => {
-            let slug = args
-                .get(1)
-                .ok_or_else(|| AppError::policy("Usage: labs-sync close <slug>"))?;
-            let entry = manifest
-                .find(slug)
-                .ok_or_else(|| AppError::policy(format!("Unknown slug '{slug}'.")))?;
-            let removed = close_repo(&room_a_dir, entry)?;
-            if removed {
-                println!("OK: closed {slug}");
-            } else {
-                println!("OK: {slug} was not open");
-            }
-            Ok(())
+        "bundle" => {
+            let manifest = Manifest::load(&manifest_path)?;
+            run_bundle(&args[1..], &room_a_dir, &manifest)
         }
-        "sync" => run_sync(&args[1..], &room_a_dir, &manifest_path, &mut manifest),
-        "bundle" => run_bundle(&args[1..], &room_a_dir, &manifest),
-        "intake" => run_intake(&args[1..], &manifest_path, &mut manifest),
+        "intake" => {
+            let mut manifest = Manifest::load(&manifest_path)?;
+            run_intake(&args[1..], &manifest_path, &mut manifest)
+        }
         other => {
             print_usage();
             Err(AppError::policy(format!("Unknown subcommand '{other}'.")))
         }
     }
+}
+
+fn run_open(
+    args: &[String],
+    room_a_dir: &std::path::Path,
+    manifest_path: &std::path::Path,
+) -> Result<(), AppError> {
+    let mut target: Option<String> = None;
+    let mut git_ref: Option<String> = None;
+    let mut approve_spdx: Option<String> = None;
+    let mut bundle_dir: Option<PathBuf> = None;
+    let mut as_json = false;
+
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--ref" => {
+                let val = args
+                    .get(i + 1)
+                    .ok_or_else(|| AppError::policy("--ref requires a SHA or branch name."))?;
+                git_ref = Some(val.to_owned());
+                i += 1;
+            }
+            "--approve-spdx" => {
+                let val = args.get(i + 1).ok_or_else(|| {
+                    AppError::policy("--approve-spdx requires an allowed OSI SPDX identifier.")
+                })?;
+                approve_spdx = Some(val.to_owned());
+                i += 1;
+            }
+            "--bundle-dir" => {
+                let val = args
+                    .get(i + 1)
+                    .ok_or_else(|| AppError::policy("--bundle-dir requires an absolute path."))?;
+                bundle_dir = Some(PathBuf::from(val));
+                i += 1;
+            }
+            "--json" => as_json = true,
+            other if other.starts_with('-') => {
+                return Err(AppError::policy(format!("Unknown flag '{other}'.")));
+            }
+            pos => {
+                if target.is_some() {
+                    return Err(AppError::policy("Specify only one <slug | owner/repo>."));
+                }
+                target = Some(pos.to_owned());
+            }
+        }
+        i += 1;
+    }
+
+    let tgt = target.ok_or_else(|| {
+        AppError::policy(
+            "Usage: labs-sync open <slug | owner/repo> [--ref <sha|branch>] [--approve-spdx <spdx>] [--bundle-dir <path>] [--json]",
+        )
+    })?;
+
+    if tgt.contains('/') {
+        let rep = open_adhoc(
+            room_a_dir,
+            &tgt,
+            git_ref.as_deref(),
+            approve_spdx.as_deref(),
+            bundle_dir.as_deref(),
+        )?;
+        if as_json {
+            print!("{}", rep.to_json());
+        } else {
+            println!(
+                "OK: opened {} at {} (detached, read-only, push=no_push)",
+                rep.upstream_repo,
+                rep.checkout_path.display()
+            );
+            println!("  run_id: {}", rep.run_id);
+            println!("  bundle_dir: {}", rep.bundle_dir.display());
+            println!("  license_spdx: {}", rep.license_spdx);
+        }
+        return Ok(());
+    }
+
+    let manifest = Manifest::load(manifest_path)?;
+    let entry = manifest
+        .find(&tgt)
+        .ok_or_else(|| AppError::policy(format!("Unknown slug '{tgt}'.")))?;
+    if bundle_dir.is_some() {
+        let rep = open_curated_with_bundle(room_a_dir, entry, bundle_dir.as_deref())?;
+        if as_json {
+            print!("{}", rep.to_json());
+        } else {
+            println!(
+                "OK: opened {} at {} (detached, read-only, push=no_push)",
+                tgt,
+                rep.checkout_path.display()
+            );
+            println!("  run_id: {}", rep.run_id);
+            println!("  bundle_dir: {}", rep.bundle_dir.display());
+        }
+        return Ok(());
+    }
+    let path = open_repo(room_a_dir, entry)?;
+    if as_json {
+        println!(
+            "{{\"ok\":true,\"slug\":{},\"checkout_path\":{}}}",
+            json::escape_string(&tgt),
+            json::escape_string(&path.to_string_lossy())
+        );
+    } else {
+        println!(
+            "OK: opened {} at {} (detached, read-only, push=no_push)",
+            tgt,
+            path.display()
+        );
+    }
+    Ok(())
+}
+
+fn run_close(
+    args: &[String],
+    room_a_dir: &std::path::Path,
+    manifest_path: &std::path::Path,
+) -> Result<(), AppError> {
+    let mut slug: Option<String> = None;
+    let mut bundle_dir: Option<PathBuf> = None;
+    let mut as_json = false;
+
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--bundle" => {
+                let val = args.get(i + 1).ok_or_else(|| {
+                    AppError::policy("--bundle requires a bundle directory path.")
+                })?;
+                bundle_dir = Some(PathBuf::from(val));
+                i += 1;
+            }
+            "--json" => as_json = true,
+            other if other.starts_with('-') => {
+                return Err(AppError::policy(format!("Unknown flag '{other}'.")));
+            }
+            pos => {
+                if slug.is_some() {
+                    return Err(AppError::policy("Specify only one <slug>."));
+                }
+                slug = Some(pos.to_owned());
+            }
+        }
+        i += 1;
+    }
+
+    if slug.is_some() == bundle_dir.is_some() {
+        return Err(AppError::policy(
+            "Usage: labs-sync close (<slug> | --bundle <path>) [--json]",
+        ));
+    }
+
+    if let Some(bdir) = bundle_dir {
+        let rep = close_recast_bundle(room_a_dir, &bdir)?;
+        if as_json {
+            print!("{}", rep.to_json());
+        } else {
+            println!("OK: closed recast bundle '{}'", rep.run_id);
+            println!("  bundle_dir: {}", rep.bundle_dir.display());
+            println!("  removed_checkout: {}", rep.removed_checkout);
+            println!("  spec_sha256: {}", rep.spec_sha256);
+            println!("  oracle_sha256: {}", rep.oracle_sha256);
+            println!("  receipt_sha256: {}", rep.receipt_sha256);
+            println!("  unmount: {}", rep.unmount_hint);
+        }
+        return Ok(());
+    }
+
+    let s = slug.ok_or_else(|| AppError::policy("Usage: labs-sync close <slug>"))?;
+    let manifest = Manifest::load(manifest_path)?;
+    let entry = manifest
+        .find(&s)
+        .ok_or_else(|| AppError::policy(format!("Unknown slug '{s}'.")))?;
+    let removed = close_repo(room_a_dir, entry)?;
+    if as_json {
+        println!(
+            "{{\"ok\":true,\"slug\":{},\"removed\":{removed}}}",
+            json::escape_string(&s)
+        );
+    } else if removed {
+        println!("OK: closed {s}");
+    } else {
+        println!("OK: {s} was not open");
+    }
+    Ok(())
 }
 
 fn run_sync(

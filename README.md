@@ -19,6 +19,7 @@ Set `SRX_ROOM_A_DIR` to an absolute non-symlink path outside every `Tantrh` chec
 
 * `$SRX_ROOM_A_DIR/corpus` — checkout of `SharbhLabs/corpus` (`manifest.yaml` and `crates/labs-sync`).
 * `$SRX_ROOM_A_DIR/repos/<license_tier>/<slug>` — ephemeral single-target read-only rival checkout.
+* `$SRX_ROOM_A_DIR/adhoc/<owner>--<repo>@<sha>` — disposable detached read-only checkout for `/recast` study.
 * `$SRX_ROOM_A_DIR/bundles` — default output directory for offline unshallowed Git bundles and `.bundle.sha256` sidecars.
 
 ## `labs-sync` Commands
@@ -26,8 +27,8 @@ Set `SRX_ROOM_A_DIR` to an absolute non-symlink path outside every `Tantrh` chec
 Build with Cargo using stable Rust (`1.92.0+`, Edition `2024`).
 `labs-sync` uses only `std`, `#![forbid(unsafe_code)]`, `git`, and `gh` (`>= 2.65.0`).
 
-* `labs-sync open <slug>` — fetch exact `pinned_sha` (`--depth 1 --no-tags --no-recurse-submodules`), detach `HEAD`, set `remote.origin.pushurl no_push`, and set read-only permissions.
-* `labs-sync close <slug>` — restore write permissions without following symlinks and remove `$SRX_ROOM_A_DIR/repos/<license_tier>/<slug>`.
+* `labs-sync open <slug | owner/repo> [--ref <sha|branch>] [--approve-spdx <spdx>] [--bundle-dir <path>] [--json]` — fetch exact `pinned_sha` (`--depth 1 --no-tags --no-recurse-submodules`), detach `HEAD`, set `remote.origin.pushurl no_push`, and set read-only permissions. Ad-hoc `<owner/repo>` intake runs the bounded license gate (`<= 16` blobs, `<= 256 KiB` each, rejects `truncated: true`, excluded licenses, and unapproved `NOASSERTION`) and initializes a `0700` bundle outside `$SRX_ROOM_A_DIR`.
+* `labs-sync close (<slug> | --bundle <path>) [--json]` — restore write permissions without following symlinks and remove the checkout. With `--bundle <path>`, it hashes `spec.md` and `oracle.yaml`, writes `0600` `receipt.json` (`sharbh.recast-receipt/v1`), removes `.intake.json`, and prints the OS unmount command.
 * `labs-sync sync <slug>|--all [--approve-license <sha256>] [--verify] [--json]` — run pre-flight rate-limit, Compare API (`behind_by == 0`), and multi-file license SHA-256 checks before `merge-upstream`.
 * `labs-sync bundle <slug>|--all [--out-dir <dir>] [--swh] [--force] [--json]` — create an unshallowed bare clone, build and verify a Git bundle, restore into a clean directory to assert `HEAD == pinned_sha`, write a FIPS 180-4 `.bundle.sha256` sidecar with `swh:1:rev:<pinned_sha>`, and optionally call Software Heritage Save Code Now. `--all` skips already-verified bundles unless `--force` is passed.
 * `labs-sync intake <tsv-file> [--min-pushed YYYY-MM-DD] [--pacing-ms N] [--json]` — fork, harden (two rulesets, Actions/Issues off, topics set), pin, and atomically record eligible candidates from a 4-column TSV (`slug`, `owner/repo`, `tier`, `notes`) while skipping stale, archived, duplicate, or fork-network-colliding repositories.
