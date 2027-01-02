@@ -7768,3 +7768,51 @@ entries:
     license_digest_sha256: "aeb297ebbd658903ccf4655c58236729a0beff49564c1d5d4b59deeca289113e"
     license_notes: "Apache-2.0 OR MIT"
     status: active
+  - slug: cargo-shear
+    upstream_url: https://github.com/Boshen/cargo-shear.git
+    default_branch: main
+    pinned_sha: "ab97d8c5189b60d9def482a7008b342bfa43d0ba"
+    license_tier: permissive
+    license_digest_sha256: "2a468598dd4ab8b838dea564d034079a493f62756422a914b0473750e9fd4684"
+    license_notes: "MIT"
+    status: active
+  - slug: cargo-supply-chain
+    upstream_url: https://github.com/rust-secure-code/cargo-supply-chain.git
+    default_branch: master
+    pinned_sha: "b4d1708c03fceb1efe7b02fcb5333fb4102ebfd8"
+    license_tier: permissive
+    license_digest_sha256: "287fd1391fc90ad7d57ba2508dbe75e4c1b040f8f48a6952c06a08a60553bd29"
+    license_notes: "Apache-2.0 OR MIT OR Zlib"
+    status: active
+  - slug: kitesurf
+    upstream_url: https://github.com/cloudflare/kitesurf.git
+    default_branch: main
+    pinned_sha: "e743efc4c66237ec2305ad79e7314aa598a68e89"
+    license_tier: copyleft
+    license_digest_sha256: "37f24f637991a4b7bd01de42234fa0550eb6625abfe5a8b3609b42562167107b"
+    license_notes: "Apache-2.0; bundled Stylo crates MPL-2.0"
+    status: active
+  - slug: notation
+    upstream_url: https://github.com/notaryproject/notation.git
+    default_branch: main
+    pinned_sha: "16f4777bf28d7daa480f3b67353caa5b0b785e58"
+    license_tier: permissive
+    license_digest_sha256: "d087fa9e6f1f297bc76b21929d9d3cbb40d94acd8733ea2fab65a3fe103db773"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: oci-spec-rs
+    upstream_url: https://github.com/youki-dev/oci-spec-rs.git
+    default_branch: main
+    pinned_sha: "1739966bcdfb75f64f1b79a22a32975e6bbccf09"
+    license_tier: permissive
+    license_digest_sha256: "8c3db87dc1de4799e8101bb8ad063de5edc4a0f9f6b7c8ef3255bdc8538ad441"
+    license_notes: "Apache-2.0"
+    status: active
+  - slug: python-tuf
+    upstream_url: https://github.com/theupdateframework/python-tuf.git
+    default_branch: develop
+    pinned_sha: "98ef5d0cd56d0622c3c23f2c22a76aac8b6e9108"
+    license_tier: permissive
+    license_digest_sha256: "1781f9851149a9e9b33c52e05c2553a58751664dfbee00113d96324ec41a5ca6"
+    license_notes: "Apache-2.0 OR MIT"
+    status: active
